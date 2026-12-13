@@ -1,0 +1,2 @@
+revoke execute on function public.pp_mon_role(), public.pp_est_admin(), public.pp_mon_espace(), public.pp_peut_voir_projet(uuid), public.pp_gere_projet(uuid), public.pp_peut_voir_profil(uuid) from public, anon;
+grant execute on function public.pp_mon_role(), public.pp_est_admin(), public.pp_mon_espace(), public.pp_peut_voir_projet(uuid), public.pp_gere_projet(uuid), public.pp_peut_voir_profil(uuid) to authenticated;
