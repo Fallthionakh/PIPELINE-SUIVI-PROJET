@@ -209,7 +209,7 @@ textarea.field{resize:vertical;min-height:70px}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 
 .board-scroll{overflow-x:auto;padding:0 20px 20px}
-.board{display:grid;grid-template-columns:repeat(6,minmax(210px,1fr));gap:10px;min-width:1290px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:8px}
 .col{background:var(--surface-2);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:8px;min-height:140px;border:1px dashed transparent}
 .col.over{border-color:var(--accent);background:var(--accent-soft)}
 .col-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}
@@ -361,6 +361,64 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
 .p-row .cf{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--s-late);font-weight:600;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:9px 16px;border-radius:8px;font-size:14px;font-weight:600;z-index:50;box-shadow:var(--shadow)}
 @media (prefers-reduced-motion:no-preference){.card,.proj{transition:border-color .15s,box-shadow .15s}}
+/* ===== Mise en page compacte ===== */
+.top .wrap{padding-block:8px}
+.brand{gap:10px}
+.brand-mark{width:30px;height:30px}
+.brand-mark svg{width:18px;height:18px}
+.brand h1{font-size:17px}
+.brand small{font-size:12px}
+.summary .wrap{display:flex;gap:10px;padding-block:10px;overflow-x:auto;grid-template-columns:none}
+.kpi-grp{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 6px 5px 12px;flex:1 0 auto}
+.kpi-h{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-right:6px}
+.summary .kpi{flex-direction:row;align-items:baseline;gap:5px;border:0;background:transparent;padding:4px 10px;border-radius:7px;flex:0 0 auto}
+.summary .kpi+.kpi{border-left:1px solid var(--line);border-radius:0}
+.summary .kpi b{font-size:18px}
+.summary .kpi span{font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--ink-2)}
+.summary .kpi.zero b{color:var(--ink-3)}
+.main .wrap{grid-template-columns:270px minmax(0,1fr);gap:14px;padding-block:0 24px}
+@media (min-width:901px){.side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;padding-right:2px}}
+.proj{padding:9px 11px;gap:5px}
+.proj h3{font-size:14.5px}
+.proj .meta{font-size:12px;gap:8px}
+/* En-tête de projet */
+.ph{padding:14px 18px 12px;display:flex;flex-direction:column;gap:6px}
+.ph-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ph-title{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+.ph-title h2{font-size:20px;font-weight:800}
+.ph-desc{margin:0;color:var(--ink-2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ph-facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pf{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;background:var(--surface-2);border-radius:7px;padding:5px 10px}
+.pf>i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.pf.late{background:var(--s-late-bg);color:var(--s-late)}
+.pf.late>i{color:inherit}
+.pf-bar .bar{display:inline-block;width:90px;vertical-align:middle}
+/* Onglets */
+.ptabs{display:flex;align-items:center;gap:2px;padding:0 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.ptab{border:0;background:transparent;cursor:pointer;padding:11px 12px 9px;font-weight:600;font-size:14px;color:var(--ink-2);border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:7px}
+.ptab:hover{color:var(--ink)}
+.ptab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+.ptab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.pt-n{font-family:var(--f-mono);font-size:11.5px;background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:1px 7px}
+.ptab[aria-selected="true"] .pt-n{background:var(--accent-soft);color:var(--accent)}
+.pt-tools{margin-left:auto;display:flex;gap:6px;align-items:center;padding:5px 0;flex-wrap:wrap}
+.pane .board-scroll{padding:14px 14px 16px}
+.pane .table-scroll{padding:6px 14px 16px}
+.pane .section{border-bottom:0}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;padding:16px 18px 18px}
+.info-grid .span2{grid-column:1/-1}
+.info-grid .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);font-weight:600;margin-bottom:5px}
+.info-grid p{margin:0;white-space:pre-wrap}
+@media (max-width:700px){.info-grid{grid-template-columns:1fr}.ph-desc{white-space:normal}}
+/* Pipeline plus dense */
+.board{min-width:0;gap:8px}
+.col{padding:6px;gap:6px;min-height:110px}
+.col-head{padding:2px}
+.card{padding:9px}
+.col-empty{padding:10px 4px;font-size:12px}
+@media (max-width:1100px){.board{min-width:980px}}
+@media (max-width:900px){.main .wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}}
+@media (max-width:640px){.top .wrap{gap:8px}.top .btn{padding:7px 10px}#btn-people,#btn-comptes{font-size:13px}.summary .wrap{gap:8px}.ph{padding:12px 14px}.ph-title h2{font-size:18px}.pf{font-size:12.5px;padding:4px 8px}.ptabs{padding:0 6px}.ptab{padding:10px 8px 8px;font-size:13.5px}.pt-tools{margin-left:0;width:100%;justify-content:flex-end}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -562,6 +620,7 @@ try{(JSON.parse(localStorage.getItem("pp-open")||"[]")).forEach(id=>openCards.ad
 const saveOpen=()=>{try{localStorage.setItem("pp-open",JSON.stringify([...openCards]))}catch(e){}};
 const SB_URL="https://hglxyyqaouzjitaynfjq.supabase.co",SB_KEY="sb_publishable_3iTH5E7Kfi5NcpwVPIqroA_eJg8IOst";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"pp-auth"}});
+let ptab="act";try{ptab=localStorage.getItem("pp-tab")||"act"}catch(e){}
 let projets=[],activites=[],responsables=[],membres=[],profils=[],me=null,selId=null,view="pipeline",canWrite=true,local=false;
 const ROLE_L={admin:"Administrateur",gestionnaire:"Gestionnaire de projet",membre:"Membre de projet"};
 const isAdmin=()=>me&&me.role==="admin";
@@ -584,13 +643,9 @@ function progress(pid){
 function renderKpis(){
   const ps=projets.map(eff), as=activites.map(eff);
   const c=(arr,k)=>arr.filter(x=>x.s===k).length;
-  $("#kpis").innerHTML=`
-    <div class="kpi"><b>${projets.length}</b><span>Projets</span></div>
-    <div class="kpi run"><b>${c(ps,"en_cours")}</b><span>Projets en cours</span></div>
-    <div class="kpi late"><b>${c(ps,"en_retard")}</b><span>Projets en retard</span></div>
-    <div class="kpi"><b>${activites.length}</b><span>Activités suivies</span></div>
-    <div class="kpi late"><b>${c(as,"en_retard")}</b><span>Activités en retard</span></div>
-    <div class="kpi done"><b>${c(as,"effectue")}</b><span>Activités effectuées</span></div>`;
+  const k=(n,l,cl)=>`<div class="kpi${cl?" "+cl:""}${cl&&!n?" zero":""}"><b>${n}</b><span>${l}</span></div>`;
+  $("#kpis").innerHTML=`<div class="kpi-grp"><span class="kpi-h">Projets</span>${k(projets.length,"au total")}${k(c(ps,"en_cours"),"en cours","run")}${k(c(ps,"en_retard"),"en retard","late")}</div>
+    <div class="kpi-grp"><span class="kpi-h">Activités</span>${k(activites.length,"suivies")}${k(c(as,"en_cours"),"en cours","run")}${k(c(as,"en_retard"),"en retard","late")}${k(c(as,"effectue"),"effectuées","done")}</div>`;
 }
 
 function renderFilter(){
@@ -655,31 +710,39 @@ function renderDetail(){
   const e=eff(p),pr=progress(p.id),acts=actsOf(p.id);
   const reste=p.dateFin?daysBetween(todayISO,p.dateFin):null;
   const resteTxt=reste===null?"—":(e.s==="effectue"?"Terminé":reste<0?`Dépassé de ${-reste} j`:reste===0?"Aujourd'hui":`${reste} j restants`);
-  el.innerHTML=`
-    <div class="detail-head">
-      <div style="min-width:0"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2>${esc(p.nom)}</h2>${pill(e.s,e.auto?" (auto)":"")}</div>
-      ${p.description?`<p class="sub">${esc(p.description)}</p>`:""}</div>
-      ${canWrite?`<div class="detail-actions"><button class="btn sm" type="button" id="edit-proj">Modifier le projet</button><button class="btn primary sm" type="button" id="add-act">+ Activité</button></div>`:""}
-    </div>
-    <div class="facts">
-      <div class="fact"><span class="lbl">Responsable</span><span class="val">${esc(p.responsable||"—")}</span></div>
-      <div class="fact"><span class="lbl">Début</span><span class="val mono">${fd(p.dateDebut)}</span></div>
-      <div class="fact"><span class="lbl">Fin prévue</span><span class="val mono">${fd(p.dateFin)}</span></div>
-      <div class="fact"><span class="lbl">Échéance</span><span class="val${reste!==null&&reste<0&&e.s!=="effectue"?" late":""}">${resteTxt}</span></div>
-      <div class="fact"><span class="lbl">Budget</span><span class="val mono">${fcfa(p.budget)}</span></div>
-      <div class="fact"><span class="lbl">Avancement</span><span class="val"><span class="bar-row"><span class="bar" style="width:80px"><i style="width:${pr||0}%"></i></span><span class="mono">${pr===null?"—":pr+" %"}</span></span></span></div>
-    </div>
-    <div class="block">
+  const nbRes=poolOf(p).length,team=1+membresDe(p.id).length;
+  const late=reste!==null&&reste<0&&e.s!=="effectue";
+  const tab=["act","res","info"].includes(ptab)?ptab:"act";
+  const tabBtn=(k,l,n)=>`<button type="button" class="ptab" role="tab" data-ptab="${k}" aria-selected="${tab===k}">${l}${n!==undefined?`<span class="pt-n">${n}</span>`:""}</button>`;
+  let pane="";
+  if(tab==="act")pane=acts.length?(view==="pipeline"?boardHTML(p,acts):tableHTML(p,acts)):`<div class="empty" style="padding:28px 20px"><p>Aucune activité pour ce projet. Ajoutez les activités à surveiller avec leurs ressources, leur période et leurs responsables.</p>${canWrite?`<button class="btn primary sm" type="button" id="add-act-2">+ Ajouter une activité</button>`:""}</div>`;
+  else if(tab==="res")pane=resSection(p);
+  else pane=`<div class="info-grid">
+      <div><div class="lbl">Description</div><p>${esc(p.description||"—")}</p></div>
       <div><div class="lbl">Résultat attendu</div><p>${esc(p.resultat||"—")}</p></div>
-      <div><div class="lbl">Équipe du projet</div>${teamHTML(p)}</div>
+      <div class="span2"><div class="lbl">Équipe du projet</div>${teamHTML(p)}</div>
+    </div>`;
+  el.innerHTML=`
+    <div class="ph">
+      <div class="ph-top">
+        <div class="ph-title"><h2>${esc(p.nom)}</h2>${pill(e.s,e.auto?" (auto)":"")}</div>
+        ${canWrite?`<div class="detail-actions"><button class="btn sm" type="button" id="edit-proj">Modifier le projet</button><button class="btn primary sm" type="button" id="add-act">+ Activité</button></div>`:""}
+      </div>
+      ${p.description?`<p class="ph-desc" title="${esc(p.description)}">${esc(p.description)}</p>`:""}
+      <div class="ph-facts">
+        <span class="pf"><i>Responsable</i>${esc(p.responsable||"—")}</span>
+        <span class="pf"><i>Période</i><span class="mono">${fd(p.dateDebut)} → ${fd(p.dateFin)}</span></span>
+        <span class="pf${late?" late":""}"><i>Échéance</i>${resteTxt}</span>
+        <span class="pf"><i>Budget</i><span class="mono">${fcfa(p.budget)}</span></span>
+        <span class="pf pf-bar"><i>Avancement</i><span class="bar"><i style="width:${pr||0}%"></i></span><span class="mono">${pr===null?"—":pr+" %"}</span></span>
+      </div>
     </div>
-    ${resSection(p)}
-    <div class="act-head">
-      <h3>Activités à surveiller <span class="muted mono" style="font-weight:400;font-size:13px">(${acts.length})</span></h3>
-      <div class="board-tools">${view==="pipeline"&&acts.length?`<button class="btn sm ghost" type="button" data-all="open">Tout déplier</button><button class="btn sm ghost" type="button" data-all="close">Tout replier</button>`:""}
-      <div class="seg" role="group" aria-label="Affichage"><button type="button" data-view="pipeline" aria-pressed="${view==="pipeline"}">Pipeline</button><button type="button" data-view="table" aria-pressed="${view==="table"}">Tableau</button></div></div>
+    <div class="ptabs" role="tablist">
+      ${tabBtn("act","Activités",acts.length)}${tabBtn("res","Ressources",nbRes)}${tabBtn("info","Infos et équipe",team)}
+      ${tab==="act"?`<div class="pt-tools">${view==="pipeline"&&acts.length?`<button class="btn sm ghost" type="button" data-all="open">Tout déplier</button><button class="btn sm ghost" type="button" data-all="close">Tout replier</button>`:""}
+      <div class="seg" role="group" aria-label="Affichage"><button type="button" data-view="pipeline" aria-pressed="${view==="pipeline"}">Pipeline</button><button type="button" data-view="table" aria-pressed="${view==="table"}">Tableau</button></div></div>`:""}
     </div>
-    ${acts.length?(view==="pipeline"?boardHTML(p,acts):tableHTML(p,acts)):`<div class="empty" style="padding-top:20px"><p>Aucune activité pour ce projet. Ajoutez les activités à surveiller avec leur responsable, leurs dates et le résultat attendu.</p>${canWrite?`<button class="btn primary sm" type="button" id="add-act-2">+ Ajouter une activité</button>`:""}</div>`}`;
+    <div class="pane">${pane}</div>`;
 }
 
 function statusSelect(a){
@@ -688,7 +751,8 @@ function statusSelect(a){
 function sortActs(as){return as.slice().sort((a,b)=>(a.dateFin||"9999").localeCompare(b.dateFin||"9999"))}
 
 function boardHTML(p,acts){
-  return `<div class="board-scroll"><div class="board">${STATUTS.map(s=>{
+  const cols=STATUTS.map(s=>acts.some(a=>eff(a).s===s.k)?"minmax(190px,1.4fr)":"minmax(120px,.75fr)").join(" ");
+  return `<div class="board-scroll"><div class="board" style="grid-template-columns:${cols}">${STATUTS.map(s=>{
     const items=sortActs(acts.filter(a=>eff(a).s===s.k));
     return `<div class="col" data-col="${s.k}"><div class="col-head">${pill(s.k)}<span class="n">${items.length}</span></div>
       ${items.length?items.map(a=>{const e=eff(a),op=openCards.has(a.id);return `<div class="card${op?" open":""}" draggable="${canWrite}" data-a="${esc(a.id)}">
@@ -1455,6 +1519,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#edit-proj"))return openProj(projets.find(x=>x.id===selId));
   if(e.target.closest("#add-act")||e.target.closest("#add-act-2"))return openAct(null);
   const ed=e.target.closest("[data-edit]");if(ed)return openAct(activites.find(x=>x.id===ed.dataset.edit));
+  const pt=e.target.closest("[data-ptab]");if(pt){ptab=pt.dataset.ptab;try{localStorage.setItem("pp-tab",ptab)}catch(_){}renderDetail();return}
   const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;try{localStorage.setItem("pp-view",view)}catch(_){}renderDetail()}
 });
 document.addEventListener("change",async e=>{
