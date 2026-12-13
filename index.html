@@ -419,6 +419,50 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
 @media (max-width:1100px){.board{min-width:980px}}
 @media (max-width:900px){.main .wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}}
 @media (max-width:640px){.top .wrap{gap:8px}.top .btn{padding:7px 10px}#btn-people,#btn-comptes{font-size:13px}.summary .wrap{gap:8px}.ph{padding:12px 14px}.ph-title h2{font-size:18px}.pf{font-size:12.5px;padding:4px 8px}.ptabs{padding:0 6px}.ptab{padding:10px 8px 8px;font-size:13.5px}.pt-tools{margin-left:0;width:100%;justify-content:flex-end}}
+/* ===== Documents ===== */
+.docs{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.docs.over{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.docs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.docs-head h3{font-size:15px;font-weight:700}
+.docs-sub{font-size:12px;color:var(--ink-3)}
+.docs-q{padding:6px 9px;font-size:13px}
+.docs-list{display:flex;flex-direction:column;gap:2px;max-height:min(46vh,420px);overflow:auto;margin:0 -4px;padding:0 4px}
+.doc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;padding:6px 6px;border-radius:8px;cursor:pointer}
+.doc:hover,.doc:focus-visible{background:var(--surface-2);outline:none}
+.doc:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.dico{width:34px;height:38px;border-radius:5px;display:grid;place-items:end center;padding-bottom:5px;font-size:9.5px;font-weight:800;letter-spacing:.02em;color:#fff;background:var(--dc);position:relative;flex:0 0 auto;font-family:var(--f-body)}
+.dico::before{content:"";position:absolute;top:0;right:0;width:10px;height:10px;background:linear-gradient(225deg,var(--surface) 50%,rgba(255,255,255,.35) 50%);border-bottom-left-radius:3px}
+.doc-n{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-m{font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:var(--ink-2);font-size:13px;cursor:pointer}
+.drop:hover,.docs.over .drop{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.drop small{color:var(--ink-3);font-size:11.5px}
+.docs-busy{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-2)}
+.docs-busy div{display:flex;align-items:center;gap:7px}
+.spin{width:13px;height:13px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);display:inline-block;animation:spin .8s linear infinite;flex:0 0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.docs-empty{font-size:12.5px;margin:4px 2px}
+/* Aperçu */
+.dlg-doc{width:min(1100px,calc(100vw - 24px));height:min(860px,calc(100dvh - 24px));max-height:none;display:none;flex-direction:column}
+.dlg-doc[open]{display:flex}
+.doc-title{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70vw}
+.doc-meta{font-size:12px;color:var(--ink-3)}
+.doc-bar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid var(--line)}
+.doc-extra{padding:10px 20px;border-bottom:1px solid var(--line)}
+.share-box{display:flex;flex-direction:column;gap:6px}
+.share-row{display:flex;gap:6px;flex-wrap:wrap}
+.share-row .field{flex:1;min-width:200px;font-family:var(--f-mono);font-size:12px}
+.doc-view{flex:1;min-height:0;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:auto}
+.doc-view img{max-width:100%;max-height:100%;object-fit:contain}
+.doc-view video{max-width:100%;max-height:100%;background:#000}
+.doc-view iframe{width:100%;flex:1;min-height:0;border:0;background:#fff}
+.doc-view audio{width:min(520px,90%)}
+.doc-pre{margin:0;align-self:stretch;flex:1;padding:16px 20px;font-family:var(--f-mono);font-size:12.5px;white-space:pre-wrap;overflow:auto;background:var(--surface)}
+.doc-na,.doc-wait{display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink-2);padding:30px;text-align:center}
+.doc-wait{flex-direction:row}
+.doc-note{margin:0;padding:6px 14px;font-size:12px;color:var(--ink-3);align-self:stretch;background:var(--surface)}
+@media (max-width:640px){.doc-bar{padding:8px 12px}.doc-bar .btn{padding:5px 8px;font-size:12.5px}#doc-open{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -474,6 +518,9 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
         <select class="field" id="fstat" aria-label="Filtrer par statut"></select>
       </div>
       <div class="proj-list" id="proj-list"></div>
+      <section class="docs" id="docs" aria-label="Documents du projet"></section>
+      <input type="file" id="doc-file" multiple hidden>
+      <input type="file" id="doc-repl" hidden>
     </aside>
     <section class="panel" id="detail"></section>
   </div>
@@ -540,6 +587,19 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
     </form>
   </div>
   <div class="dlg-foot"><button type="button" class="btn danger" id="me-out">Se déconnecter</button><div class="right"><button type="button" class="btn" id="me-close">Fermer</button></div></div>
+</dialog>
+<dialog id="dlg-doc" class="dlg-doc" aria-labelledby="doc-title">
+  <div class="dlg-head"><div style="min-width:0;display:flex;align-items:center;gap:10px"><span id="doc-ico"></span><div style="min-width:0"><h2 id="doc-title" class="doc-title"></h2><div class="doc-meta" id="doc-meta"></div></div></div><button type="button" class="icon-btn" id="doc-x" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="doc-bar">
+    <button class="btn sm primary" type="button" id="doc-dl">Télécharger</button>
+    <button class="btn sm" type="button" id="doc-open">Ouvrir dans un onglet</button>
+    <button class="btn sm" type="button" id="doc-share">Partager</button>
+    <button class="btn sm" type="button" id="doc-ren">Renommer</button>
+    <button class="btn sm" type="button" id="doc-new">Nouvelle version</button>
+    <button class="btn sm danger" type="button" id="doc-del">Supprimer</button>
+  </div>
+  <div class="doc-extra" id="doc-extra" hidden></div>
+  <div class="doc-view" id="doc-view"></div>
 </dialog>
 <div class="toast" id="toast" hidden></div>
 
@@ -620,7 +680,7 @@ try{(JSON.parse(localStorage.getItem("pp-open")||"[]")).forEach(id=>openCards.ad
 const saveOpen=()=>{try{localStorage.setItem("pp-open",JSON.stringify([...openCards]))}catch(e){}};
 const SB_URL="https://hglxyyqaouzjitaynfjq.supabase.co",SB_KEY="sb_publishable_3iTH5E7Kfi5NcpwVPIqroA_eJg8IOst";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"pp-auth"}});
-let ptab="act";try{ptab=localStorage.getItem("pp-tab")||"act"}catch(e){}
+let docs=[],docOpen=null;let ptab="act";try{ptab=localStorage.getItem("pp-tab")||"act"}catch(e){}
 let projets=[],activites=[],responsables=[],membres=[],profils=[],me=null,selId=null,view="pipeline",canWrite=true,local=false;
 const ROLE_L={admin:"Administrateur",gestionnaire:"Gestionnaire de projet",membre:"Membre de projet"};
 const isAdmin=()=>me&&me.role==="admin";
@@ -871,7 +931,7 @@ function render(){
   if(!selId&&projets.length)selId=projets.slice().sort((a,b)=>(a.dateFin||"9999").localeCompare(b.dateFin||"9999"))[0].id;
   try{selId&&localStorage.setItem("pp-sel",selId)}catch(e){}
   $("#btn-new-proj").hidden=!peutCreerProjet();
-  renderKpis();renderList();renderDetail();renderPeople();
+  renderKpis();renderList();renderDetail();renderPeople();renderDocs();
 }
 
 /* Écritures */
@@ -934,13 +994,15 @@ async function remove(coll,id){
   render();
 }
 async function loadAll(){
-  const [p,a,r,m,u]=await Promise.all([
+  const [p,a,r,m,u,d]=await Promise.all([
     sb.from("pp_projets").select("*").order("date_fin",{ascending:true,nullsFirst:false}),
     sb.from("pp_activites").select("*"),
     sb.from("pp_responsables").select("*").order("nom"),
     sb.from("pp_membres").select("*"),
-    sb.from("pp_profils").select("*").order("nom")]);
+    sb.from("pp_profils").select("*").order("nom"),
+    sb.from("pp_documents").select("*").order("created_at",{ascending:false})]);
   const err=[p,a,r,m,u].find(x=>x.error);if(err)throw err.error;
+  docs=d.error?[]:d.data;
   known.clear();
   projets=p.data.map(FROM.projets);activites=a.data.map(FROM.activites);responsables=r.data.map(FROM.responsables);
   membres=m.data;profils=u.data;
@@ -1100,6 +1162,159 @@ $("#me-form").addEventListener("submit",async e=>{
   if(error){err.textContent=/different|same/i.test(error.message)?"Choisissez un mot de passe différent de l'actuel.":failMsg(error);err.hidden=false;return}
   dlgMe.close();toast("Mot de passe modifié");
 });
+
+
+/* ===== Documents du projet ===== */
+const BUCKET="pp-documents",MAXB=50*1024*1024;
+const extOf=n=>(String(n).split(".").pop()||"").toLowerCase();
+function genre(d){
+  const t=(d.type||"").toLowerCase(),e=extOf(d.nom);
+  if(t.startsWith("image/")||["jpg","jpeg","png","gif","webp","bmp","svg","heic"].includes(e))return"image";
+  if(t.startsWith("video/")||["mp4","webm","mov","m4v","avi","mkv"].includes(e))return"video";
+  if(t.startsWith("audio/")||["mp3","wav","ogg","m4a","aac"].includes(e))return"audio";
+  if(t==="application/pdf"||e==="pdf")return"pdf";
+  if(["doc","docx","odt","rtf"].includes(e))return"word";
+  if(["xls","xlsx","ods","csv"].includes(e))return e==="csv"?"csv":"excel";
+  if(["ppt","pptx","odp"].includes(e))return"ppt";
+  if(t.startsWith("text/")||["txt","md","json"].includes(e))return"texte";
+  if(["zip","rar","7z"].includes(e))return"archive";
+  return"autre";
+}
+const GI={image:["Image","#2f7d5b"],video:["Vidéo","#7a3fb0"],audio:["Audio","#a15c07"],pdf:["PDF","#c0392b"],word:["Word","#2b579a"],excel:["Excel","#217346"],csv:["CSV","#217346"],ppt:["PowerPoint","#c43e1c"],texte:["Texte","#56605a"],archive:["Archive","#6b7280"],autre:["Fichier","#6b7280"]};
+const docIco=d=>{const g=genre(d),[l,c]=GI[g];const ab=g==="autre"?(extOf(d.nom)||"?").slice(0,4):({image:"IMG",video:"VID",audio:"SON",pdf:"PDF",word:"DOC",excel:"XLS",csv:"CSV",ppt:"PPT",texte:"TXT",archive:"ZIP"})[g];return `<span class="dico" style="--dc:${c}" title="${l}">${esc(ab.toUpperCase())}</span>`};
+const taille=b=>!b?"":b<1024?b+" o":b<1048576?(b/1024).toFixed(0)+" Ko":(b/1048576).toFixed(1).replace(".",",")+" Mo";
+const dateC=iso=>{try{return new Date(iso).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"})}catch(_){return""}};
+const nomFichier=n=>String(n).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-90)||"fichier";
+const docsDe=pid=>docs.filter(d=>d.projet_id===pid);
+let docQ="",docBusy=[];
+
+function renderDocs(){
+  const el=$("#docs");if(!el)return;
+  const p=projets.find(x=>x.id===selId);
+  if(!p){el.innerHTML="";el.hidden=true;return}
+  el.hidden=false;
+  const all=docsDe(p.id),q=norm(docQ);
+  const list=q?all.filter(d=>norm(d.nom).includes(q)):all;
+  el.innerHTML=`<div class="docs-head"><div><h3>Documents</h3><span class="docs-sub">${esc(p.nom)} · ${all.length} fichier${all.length>1?"s":""}</span></div><button class="btn sm primary" type="button" id="doc-add">+ Ajouter</button></div>
+    ${all.length>5?`<input class="field docs-q" id="doc-q" type="search" placeholder="Chercher un document" value="${esc(docQ)}" aria-label="Chercher un document">`:""}
+    ${docBusy.length?`<div class="docs-busy">${docBusy.map(n=>`<div><span class="spin"></span>Envoi de ${esc(n)}…</div>`).join("")}</div>`:""}
+    <div class="docs-list" id="docs-list">${list.length?list.map(d=>`<div class="doc" data-doc="${esc(d.id)}" tabindex="0" role="button" aria-label="Voir ${esc(d.nom)}">
+      ${docIco(d)}<div class="doc-txt"><div class="doc-n">${esc(d.nom)}</div><div class="doc-m">${[taille(d.taille),dateC(d.created_at),d.ajoute_par?esc(nomDe(d.ajoute_par)):""].filter(Boolean).join(" · ")}</div></div>
+      <button class="icon-btn" type="button" data-docdl="${esc(d.id)}" aria-label="Télécharger ${esc(d.nom)}" title="Télécharger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div>`).join(""):all.length?`<p class="muted docs-empty">Aucun document ne correspond.</p>`:""}</div>
+    <div class="drop" id="drop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>${all.length?"Glissez des fichiers ici":"Aucun document. Glissez des fichiers ici"} ou <u>choisissez-les</u></span><small>PDF, photos, vidéos, Word, Excel… 50 Mo max par fichier</small></div>`;
+}
+async function envoyerFichiers(files){
+  const p=projets.find(x=>x.id===selId);if(!p||!files.length)return;
+  const ok=[],trop=[];
+  [...files].forEach(f=>f.size>MAXB?trop.push(f.name):ok.push(f));
+  if(trop.length)toast("Trop volumineux (50 Mo max) : "+trop.join(", "));
+  for(const f of ok){
+    docBusy.push(f.name);renderDocs();
+    try{
+      const chemin=`${p.id}/${uid()}-${nomFichier(f.name)}`;
+      const up=await sb.storage.from(BUCKET).upload(chemin,f,{contentType:f.type||"application/octet-stream",upsert:false});
+      if(up.error)throw up.error;
+      const {data,error}=await sb.from("pp_documents").insert({projet_id:p.id,nom:f.name,chemin,type:f.type||"",taille:f.size,ajoute_par:me.user_id}).select().single();
+      if(error){await sb.storage.from(BUCKET).remove([chemin]);throw error}
+      docs.unshift(data);
+    }catch(er){toast(f.name+" : "+failMsg(er))}
+    docBusy=docBusy.filter(n=>n!==f.name);renderDocs();
+  }
+  if(ok.length)toast(ok.length>1?ok.length+" documents ajoutés":"Document ajouté");
+}
+async function lienSigne(d,sec,dl){
+  const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(d.chemin,sec,dl?{download:d.nom}:undefined);
+  if(error)throw error;return data.signedUrl;
+}
+async function telecharger(d){
+  try{const u=await lienSigne(d,300,true);const a=document.createElement("a");a.href=u;a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
+  catch(er){toast(failMsg(er))}
+}
+const dlgDoc=$("#dlg-doc");
+async function voirDoc(id){
+  const d=docs.find(x=>x.id===id);if(!d)return;docOpen=d.id;
+  $("#doc-title").textContent=d.nom;$("#doc-ico").innerHTML=docIco(d);
+  $("#doc-meta").textContent=[GI[genre(d)][0],taille(d.taille),"ajouté le "+new Date(d.created_at).toLocaleDateString("fr-FR"),d.ajoute_par?"par "+nomDe(d.ajoute_par):""].filter(Boolean).join(" · ");
+  const p=projets.find(x=>x.id===d.projet_id);
+  $("#doc-del").hidden=!(d.ajoute_par===me.user_id||gereProjet(p));
+  $("#doc-extra").hidden=true;
+  const v=$("#doc-view");v.innerHTML=`<div class="doc-wait"><span class="spin"></span>Chargement de l'aperçu…</div>`;
+  if(!dlgDoc.open)dlgDoc.showModal();
+  let u;try{u=await lienSigne(d,3600)}catch(er){v.innerHTML=`<p class="doc-na">${esc(failMsg(er))}</p>`;return}
+  if(docOpen!==d.id)return;
+  const g=genre(d);
+  if(g==="image")v.innerHTML=`<img src="${esc(u)}" alt="${esc(d.nom)}">`;
+  else if(g==="video")v.innerHTML=`<video src="${esc(u)}" controls playsinline></video>`;
+  else if(g==="audio")v.innerHTML=`<audio src="${esc(u)}" controls></audio>`;
+  else if(g==="pdf")v.innerHTML=`<iframe src="${esc(u)}" title="${esc(d.nom)}"></iframe>`;
+  else if(g==="word"||g==="excel"||g==="ppt")v.innerHTML=`<iframe src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(u)}" title="${esc(d.nom)}"></iframe><p class="doc-note">Aperçu fourni par la visionneuse Microsoft Office. Pour modifier le document, téléchargez-le, modifiez-le puis ajoutez-le avec « Nouvelle version ».</p>`;
+  else if(g==="texte"||g==="csv"){try{const t=await (await fetch(u)).text();v.innerHTML=`<pre class="doc-pre">${esc(t.slice(0,200000))}</pre>`}catch(_){v.innerHTML=`<p class="doc-na">Aperçu impossible. Téléchargez le fichier pour l'ouvrir.</p>`}}
+  else v.innerHTML=`<div class="doc-na">${docIco(d)}<p>Pas d'aperçu pour ce type de fichier.</p><button class="btn primary sm" type="button" id="doc-dl2">Télécharger</button></div>`;
+}
+$("#doc-x").onclick=()=>{dlgDoc.close()};
+dlgDoc.addEventListener("close",()=>{docOpen=null;$("#doc-view").innerHTML=""});
+const docCourant=()=>docs.find(x=>x.id===docOpen);
+$("#doc-dl").onclick=()=>{const d=docCourant();if(d)telecharger(d)};
+$("#doc-open").onclick=async()=>{const d=docCourant();if(!d)return;try{const u=await lienSigne(d,3600);const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}catch(er){toast(failMsg(er))}};
+$("#doc-share").onclick=async()=>{
+  const d=docCourant();if(!d)return;
+  let u;try{u=await lienSigne(d,7*86400)}catch(er){return toast(failMsg(er))}
+  const x=$("#doc-extra");x.hidden=false;
+  x.innerHTML=`<div class="share-box"><b>Lien de partage, valable 7 jours</b><span class="hint">Toute personne qui a ce lien peut ouvrir le document, même sans compte. Transmettez-le uniquement aux bonnes personnes.</span><div class="share-row"><input class="field" id="share-url" readonly value="${esc(u)}"><button class="btn sm primary" type="button" id="share-copy">Copier</button>${navigator.share?`<button class="btn sm" type="button" id="share-native">Envoyer…</button>`:""}</div></div>`;
+};
+$("#doc-ren").onclick=()=>{
+  const d=docCourant();if(!d)return;const x=$("#doc-extra");x.hidden=false;
+  x.innerHTML=`<div class="share-row"><input class="field" id="ren-in" value="${esc(d.nom)}" aria-label="Nouveau nom"><button class="btn sm primary" type="button" id="ren-ok">Enregistrer</button><button class="btn sm ghost" type="button" id="extra-no">Annuler</button></div>`;
+  const i=$("#ren-in");i.focus();const dot=d.nom.lastIndexOf(".");i.setSelectionRange(0,dot>0?dot:d.nom.length);
+};
+$("#doc-new").onclick=()=>{$("#doc-repl").value="";$("#doc-repl").click()};
+$("#doc-del").onclick=()=>{
+  const d=docCourant();if(!d)return;const x=$("#doc-extra");x.hidden=false;
+  x.innerHTML=`<div class="confirm"><span>Supprimer « ${esc(d.nom)} » pour toute l'équipe ? Cette action est définitive.</span><span style="display:flex;gap:6px"><button type="button" class="btn sm" id="extra-no">Garder</button><button type="button" class="btn sm danger solid" id="del-ok">Supprimer</button></span></div>`;
+};
+dlgDoc.addEventListener("click",async e=>{
+  const d=docCourant();if(!d)return;
+  if(e.target.closest("#extra-no")){$("#doc-extra").hidden=true;return}
+  if(e.target.closest("#doc-dl2"))return telecharger(d);
+  if(e.target.closest("#share-copy")){const i=$("#share-url");try{await navigator.clipboard.writeText(i.value);toast("Lien copié")}catch(_){i.select();toast("Lien sélectionné : copiez-le avec Ctrl+C")}return}
+  if(e.target.closest("#share-native")){try{await navigator.share({title:d.nom,text:"Document : "+d.nom,url:$("#share-url").value})}catch(_){}return}
+  if(e.target.closest("#ren-ok")){
+    const n=$("#ren-in").value.trim();if(!n)return $("#ren-in").focus();
+    const {data,error}=await sb.from("pp_documents").update({nom:n,updated_at:new Date().toISOString()}).eq("id",d.id).select().single();
+    if(error)return toast(failMsg(error));
+    Object.assign(d,data);$("#doc-title").textContent=d.nom;$("#doc-extra").hidden=true;renderDocs();toast("Document renommé");return;
+  }
+  if(e.target.closest("#del-ok")){
+    const {error}=await sb.from("pp_documents").delete().eq("id",d.id);
+    if(error)return toast(failMsg(error));
+    await sb.storage.from(BUCKET).remove([d.chemin]);
+    docs=docs.filter(x=>x.id!==d.id);dlgDoc.close();renderDocs();toast("Document supprimé");
+  }
+});
+$("#doc-repl").addEventListener("change",async e=>{
+  const d=docCourant(),f=e.target.files[0];if(!d||!f)return;
+  if(f.size>MAXB)return toast("Fichier trop volumineux : 50 Mo maximum.");
+  const chemin=`${d.projet_id}/${uid()}-${nomFichier(f.name)}`;
+  $("#doc-view").innerHTML=`<div class="doc-wait"><span class="spin"></span>Envoi de la nouvelle version…</div>`;
+  const up=await sb.storage.from(BUCKET).upload(chemin,f,{contentType:f.type||"application/octet-stream"});
+  if(up.error){toast(failMsg(up.error));return voirDoc(d.id)}
+  const ancien=d.chemin;
+  const {data,error}=await sb.from("pp_documents").update({chemin,nom:f.name,type:f.type||"",taille:f.size,updated_at:new Date().toISOString()}).eq("id",d.id).select().single();
+  if(error){await sb.storage.from(BUCKET).remove([chemin]);toast(failMsg(error));return voirDoc(d.id)}
+  await sb.storage.from(BUCKET).remove([ancien]);
+  Object.assign(d,data);renderDocs();toast("Nouvelle version enregistrée");voirDoc(d.id);
+});
+$("#doc-file").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";envoyerFichiers(f)});
+$("#docs").addEventListener("click",e=>{
+  if(e.target.closest("#doc-add")||e.target.closest("#drop"))return $("#doc-file").click();
+  const dl=e.target.closest("[data-docdl]");if(dl){const d=docs.find(x=>x.id===dl.dataset.docdl);if(d)telecharger(d);return}
+  const r=e.target.closest("[data-doc]");if(r)voirDoc(r.dataset.doc);
+});
+$("#docs").addEventListener("keydown",e=>{const r=e.target.closest("[data-doc]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();voirDoc(r.dataset.doc)}});
+$("#docs").addEventListener("input",e=>{if(e.target.id==="doc-q"){docQ=e.target.value;const pos=e.target.selectionStart;renderDocs();const i=$("#doc-q");if(i){i.focus();i.setSelectionRange(pos,pos)}}});
+["dragenter","dragover"].forEach(ev=>document.addEventListener(ev,e=>{const z=e.target.closest&&e.target.closest("#docs");if(z&&e.dataTransfer&&[...e.dataTransfer.types].includes("Files")){e.preventDefault();z.classList.add("over")}}));
+document.addEventListener("dragleave",e=>{const z=e.target.closest&&e.target.closest("#docs");if(z&&!z.contains(e.relatedTarget))z.classList.remove("over")});
+document.addEventListener("drop",e=>{const z=e.target.closest&&e.target.closest("#docs");if(z&&e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();z.classList.remove("over");envoyerFichiers([...e.dataTransfer.files])}});
 
 /* Formulaires */
 let dlgMode=null,dlgId=null;
@@ -1569,7 +1784,7 @@ async function demarrer(user){
 }
 let busy=false;
 async function rafraichir(){
-  if(!me||busy||document.hidden||document.querySelector("dialog[open]"))return;
+  if(!me||busy||document.hidden||docBusy.length||document.querySelector("dialog[open]"))return;
   busy=true;try{await loadAll();renderMe();render()}catch(_){}finally{busy=false}
 }
 setInterval(rafraichir,30000);
