@@ -292,6 +292,14 @@ textarea.field{resize:vertical;min-height:70px}
 .tc-line .qwrap{display:flex;align-items:center;gap:5px}
 .tc-line .unit{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
 .tc-add{align-self:flex-start}
+.pp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pp .pchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;color:var(--ink)}
+.pp .pchip button{border:0;background:transparent;color:var(--ink-3);cursor:pointer;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;padding:0}
+.pp .pchip button:hover{background:var(--s-late-bg);color:var(--s-late)}
+.pp select{width:auto;min-width:190px;flex:0 1 auto;padding:5px 8px;font-size:13px}
+.pp-lbl{font-size:12px;font-weight:700;color:var(--ink-2)}
+.parts{font-size:12.5px;color:var(--ink-2)}
+.parts b{font-weight:600;color:var(--ink-3)}
 @media (max-width:560px){.tk-main{grid-template-columns:1fr auto}.tk-main [data-tk="statut"]{grid-column:1/-1;grid-row:2}.tk-sub{grid-template-columns:1fr 1fr}.tk-sub [data-tk="resp"]{grid-column:1/-1}.tc-line{grid-template-columns:1fr auto}.tc-line select{grid-column:1/-1}.np .res-line{grid-template-columns:1fr 1fr!important}.np .res-line #np-lib{grid-column:1/-1}}
 @media (max-width:560px){.res-line{grid-template-columns:1fr 1fr auto!important}.res-line [data-r="libelle"]{grid-column:1/-1}.alloc-line{grid-template-columns:1fr auto}.alloc-line select{grid-column:1/-1}}
 .card h4{margin:0;font-size:14px;font-weight:700;line-height:1.3;font-family:var(--f-body)}
@@ -617,7 +625,7 @@ function tasksHTML(p,a){
       const conso=(t.conso||[]).map(c=>{const r=pool.find(r=>r.id===c.resId);return r?`${esc(r.libelle)} ${nf(c.qte)}${r.unite?" "+esc(r.unite):""}`:""}).filter(Boolean).join(", ");
       return `<div class="task${t.statut==="effectue"?" done":""}"><input type="checkbox" data-tdone="${key}" ${t.statut==="effectue"?"checked":""} ${canWrite?"":"disabled"} aria-label="Marquer « ${esc(t.titre)} » comme effectuée">
         <button type="button" class="task-t" data-tedit="${key}">${esc(t.titre)}</button>
-        <div class="task-meta">${[t.responsable?esc(t.responsable):"",t.dateFin?`<span class="${e.s==="en_retard"?"late":""}">${e.s==="en_retard"?"En retard · ":""}fin ${fd(t.dateFin)}</span>`:"",t.statut==="en_cours"?"En cours":"",conso].filter(Boolean).join(" · ")}</div></div>`}).join(""):`<div class="tasks-empty">Aucune tâche. Découpez l'activité en tâches pour suivre la consommation des ressources.</div>`}
+        <div class="task-meta">${[t.responsable?esc(t.responsable):"",(t.participants||[]).length?"avec "+(t.participants||[]).map(esc).join(", "):"",t.dateFin?`<span class="${e.s==="en_retard"?"late":""}">${e.s==="en_retard"?"En retard · ":""}fin ${fd(t.dateFin)}</span>`:"",t.statut==="en_cours"?"En cours":"",conso].filter(Boolean).join(" · ")}</div></div>`}).join(""):`<div class="tasks-empty">Aucune tâche. Découpez l'activité en tâches pour suivre la consommation des ressources.</div>`}
   </div>`;
 }
 
@@ -674,6 +682,7 @@ function boardHTML(p,acts){
         <div class="card-mini">${esc(a.responsable||"Sans responsable")}<span class="mono">· ${fd(a.dateFin)}</span>${tasksOf(a).length?`<span class="mono">· ${tasksOf(a).filter(t=>t.statut==="effectue").length}/${tasksOf(a).length} tâches</span>`:""}${e.auto?`<span class="dot-late" title="Date de fin dépassée"></span>`:""}</div>
         <div class="card-body" id="cb-${esc(a.id)}">
         <div class="row"><span>${esc(a.responsable||"Sans responsable")}</span></div>
+        ${partsLine(a.participants)}
         <div class="row mono"><span>${fd(a.dateDebut)} → ${fd(a.dateFin)}</span></div>
         ${a.resultat?`<div class="res">${esc(a.resultat)}</div>`:""}
         ${allocChips(p,a)}
@@ -688,7 +697,7 @@ function boardHTML(p,acts){
 
 function tableHTML(p,acts){
   return `<div class="table-scroll"><table><thead><tr><th>Activité et tâches</th><th>Responsable</th><th>Début</th><th>Fin</th><th>Ressources allouées</th><th>Résultat attendu</th><th>Statut</th><th></th></tr></thead><tbody>
-    ${sortActs(acts).map(a=>{const e=eff(a);return `<tr><td style="min-width:240px"><div class="t" style="margin-bottom:6px">${esc(a.titre)}</div>${tasksHTML(p,a)}</td><td>${esc(a.responsable||"—")}</td><td class="mono">${fd(a.dateDebut)}</td><td class="mono">${fd(a.dateFin)}</td>
+    ${sortActs(acts).map(a=>{const e=eff(a);return `<tr><td style="min-width:240px"><div class="t" style="margin-bottom:6px">${esc(a.titre)}</div>${tasksHTML(p,a)}</td><td>${esc(a.responsable||"—")}${(a.participants||[]).length?`<div class="parts" style="margin-top:4px">+ ${a.participants.map(esc).join(", ")}</div>`:""}</td><td class="mono">${fd(a.dateDebut)}</td><td class="mono">${fd(a.dateFin)}</td>
       <td>${aggregate(tasksOf(a)).length?allocChips(p,a).replace(/<div class="lbl-sm">.*?<\/div>/,""):(a.ressources&&a.ressources.length?a.ressources.map(r=>esc(r.libelle)+(r.qte?" ("+esc(r.qte)+")":"")).join(", "):"—")}</td>
       <td>${esc(a.resultat||"—")}</td><td><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">${pill(e.s,e.auto?" (auto)":"")}${canWrite?statusSelect(a):""}</div></td>
       <td>${canWrite?`<button class="btn sm ghost" type="button" data-edit="${esc(a.id)}">Modifier</button>`:""}</td></tr>`}).join("")}
@@ -801,12 +810,12 @@ const TABLES={projets:"pp_projets",activites:"pp_activites",responsables:"pp_res
 const nz=v=>v===""||v==null?null:v;
 const FROM={
   projets:r=>({id:r.id,gestionnaireId:r.gestionnaire_id,nom:r.nom,description:r.description||"",responsable:r.responsable||"",statut:r.statut||"a_faire",dateDebut:r.date_debut||"",dateFin:r.date_fin||"",budget:r.budget??"",resultat:r.resultat||"",ressources:Array.isArray(r.ressources)?r.ressources:[],majLe:r.updated_at}),
-  activites:r=>({id:r.id,projetId:r.projet_id,titre:r.titre,responsable:r.responsable||"",statut:r.statut||"a_faire",dateDebut:r.date_debut||"",dateFin:r.date_fin||"",resultat:r.resultat||"",taches:Array.isArray(r.taches)?r.taches:[],allocations:Array.isArray(r.allocations)?r.allocations:[],majLe:r.updated_at}),
+  activites:r=>({id:r.id,projetId:r.projet_id,titre:r.titre,responsable:r.responsable||"",statut:r.statut||"a_faire",dateDebut:r.date_debut||"",dateFin:r.date_fin||"",resultat:r.resultat||"",taches:Array.isArray(r.taches)?r.taches:[],participants:Array.isArray(r.participants)?r.participants:[],allocations:Array.isArray(r.allocations)?r.allocations:[],majLe:r.updated_at}),
   responsables:r=>({id:r.id,nom:r.nom,fonction:r.fonction||"",gestionnaireId:r.gestionnaire_id})
 };
 const TO={
   projets:o=>({nom:o.nom,description:o.description||"",responsable:o.responsable||"",statut:o.statut||"a_faire",date_debut:nz(o.dateDebut),date_fin:nz(o.dateFin),budget:o.budget===""||o.budget==null?null:Number(o.budget),resultat:o.resultat||"",ressources:o.ressources||[]}),
-  activites:o=>({projet_id:o.projetId,titre:o.titre,responsable:o.responsable||"",statut:o.statut||"a_faire",date_debut:nz(o.dateDebut),date_fin:nz(o.dateFin),resultat:o.resultat||"",taches:o.taches||[],allocations:o.allocations||[]}),
+  activites:o=>({projet_id:o.projetId,titre:o.titre,responsable:o.responsable||"",statut:o.statut||"a_faire",date_debut:nz(o.dateDebut),date_fin:nz(o.dateFin),resultat:o.resultat||"",taches:o.taches||[],participants:o.participants||[],allocations:o.allocations||[]}),
   responsables:o=>({nom:o.nom,fonction:o.fonction||""})
 };
 const known=new Set();
@@ -1082,6 +1091,7 @@ function openAct(a){
     <label>Statut<select class="field" id="f-st">${stOpts(a?.statut)}</select></label>
     <label>Date de début<input class="field" type="date" id="f-deb" value="${esc(a?.dateDebut||"")}"></label>
     <label>Date de fin<input class="field" type="date" id="f-fin" value="${esc(a?.dateFin||"")}"></label>
+    <div class="full fgroup"><span>Participants à l'activité</span>${ppPicker(a?.participants,"f-pp")}</div>
     <label class="full">Résultat attendu<textarea class="field" id="f-res" rows="2">${esc(a?.resultat||"")}</textarea></label>
     ${actTasksEditor(tasksOf(a))}
     ${actResPanel()}
@@ -1102,6 +1112,19 @@ function tcLine(c={}){
     <span class="qwrap"><input class="field" data-tc="qte" type="number" min="0" step="any" value="${c.qte??""}" placeholder="Qté" aria-label="Quantité allouée"><span class="unit" data-tc="unit">${esc(u)}</span></span>
     <button type="button" class="icon-btn" data-tcdel aria-label="Retirer cette ressource">${XSVG}</button></div>`;
 }
+/* Participants : plusieurs personnes en plus du responsable */
+function ppOpts(list){
+  const pris=new Set(list.map(norm));
+  const dispo=nomsDispo().filter(n=>!pris.has(norm(n)));
+  return `<option value="">+ Ajouter un participant…</option>`+dispo.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("")+(canWrite?`<option value="__new__">+ Nouvelle personne…</option>`:"");
+}
+const ppChip=n=>`<span class="pchip" data-n="${esc(n)}">${esc(n)}<button type="button" data-ppdel aria-label="Retirer ${esc(n)}">${XSVG}</button></span>`;
+function ppPicker(list,id){
+  list=list||[];
+  return `<div class="pp"${id?` id="${id}"`:""}>${list.map(ppChip).join("")}<select class="field" data-ppadd aria-label="Ajouter un participant">${ppOpts(list)}</select></div>`;
+}
+const readPP=el=>el?[...el.querySelectorAll(".pchip")].map(c=>c.dataset.n):[];
+function partsLine(list){return list&&list.length?`<div class="parts"><b>Participants :</b> ${list.map(esc).join(", ")}</div>`:""}
 function peopleOpts(v){
   const names=nomsDispo();if(v&&!names.some(n=>norm(n)===norm(v)))names.unshift(v);
   return `<option value="">— Responsable —</option>`+names.map(n=>`<option value="${esc(n)}"${norm(n)===norm(v)?" selected":""}>${esc(n)}</option>`).join("");
@@ -1116,6 +1139,7 @@ function tkRow(t={}){
     <div class="tk-sub"><select class="field" data-tk="resp" aria-label="Responsable de la tâche">${peopleOpts(t.responsable)}</select>
       <input class="field" type="date" data-tk="deb" value="${esc(t.dateDebut||"")}" aria-label="Début de la tâche">
       <input class="field" type="date" data-tk="fin" value="${esc(t.dateFin||"")}" aria-label="Fin de la tâche"></div>
+    <div><span class="pp-lbl">Participants</span>${ppPicker(t.participants)}</div>
     <div class="tc-box"><div class="tc-head"${has?"":" hidden"}>Ressources allouées à la tâche</div>
       <div class="tc-ed">${(t.conso||[]).map(tcLine).join("")}</div>
       <button type="button" class="btn sm ghost tc-add" data-tcadd>+ Allouer une ressource à cette tâche</button></div>
@@ -1148,7 +1172,7 @@ function readTasks(old){
     const g=k=>r.querySelector(`[data-tk="${k}"]`).value;
     const m=new Map();
     r.querySelectorAll(".tc-line").forEach(l=>{const id=l.querySelector('[data-tc="res"]').value,q=parseNum(l.querySelector('[data-tc="qte"]').value);if(id&&q>0)m.set(id,(m.get(id)||0)+q)});
-    return {...(prev.get(r.dataset.tid)||{}),id:r.dataset.tid,titre:g("titre").trim(),statut:g("statut"),responsable:g("resp"),dateDebut:g("deb"),dateFin:g("fin"),conso:[...m].map(([resId,qte])=>({resId,qte}))};
+    return {...(prev.get(r.dataset.tid)||{}),id:r.dataset.tid,titre:g("titre").trim(),statut:g("statut"),responsable:g("resp"),participants:readPP(r.querySelector(".pp")),dateDebut:g("deb"),dateFin:g("fin"),conso:[...m].map(([resId,qte])=>({resId,qte}))};
   });
 }
 function actUsage(){
@@ -1210,6 +1234,7 @@ function openTask(actId,taskId){
     <label>Statut<select class="field" id="f-st">${TSTAT.map(s=>`<option value="${s.k}"${(t?.statut||"a_faire")===s.k?" selected":""}>${s.l}</option>`).join("")}</select></label>
     <label>Date de début<input class="field" type="date" id="f-deb" value="${esc(t?.dateDebut||"")}"></label>
     <label>Date de fin<input class="field" type="date" id="f-fin" value="${esc(t?.dateFin||"")}"></label>
+    <div class="full fgroup"><span>Participants à la tâche</span>${ppPicker(t?.participants,"f-pp")}</div>
     ${allocEditor("Ressources allouées à la tâche","prises sur le stock du projet","Le stock du projet est vide. Ajoutez des ressources avec « Modifier le projet » ou depuis le formulaire de l'activité.",t?.conso||[])}
     <div class="err" id="f-err" hidden></div>`;
   dlg.showModal();$("#f-nom").focus();
@@ -1225,6 +1250,8 @@ $("#dlg-body").addEventListener("click",e=>{
   if(e.target.closest("#cf-no"))e.target.closest(".confirm").remove();
   if(e.target.closest("#cf-yes"))doDelete();
   if(e.target.closest("#newresp-ok"))confirmNewResp();
+  const ppd=e.target.closest("[data-ppdel]");if(ppd){ppd.closest(".pchip").remove();ppRefresh();return}
+  const ppn=e.target.closest("[data-ppnew]");if(ppn){ppNewOk(ppn);return}
   if(e.target.closest("#al-add")){
     const used=new Set([...document.querySelectorAll('#al-ed [data-al="res"]')].map(s=>s.value));
     const next=allocCtx.opts.find(o=>!used.has(o.id))||allocCtx.opts[0];
@@ -1244,7 +1271,24 @@ $("#dlg-body").addEventListener("click",e=>{
 });
 $("#dlg-body").addEventListener("focusin",e=>{const r=e.target.closest&&e.target.closest(".tk-row");if(r)lastTaskRow=r});
 $("#dlg-body").addEventListener("input",()=>{if(dlgMode==="act")refreshActSummary()});
+function ppRefresh(){document.querySelectorAll("#dlg-body .pp").forEach(pp=>{const sel=pp.querySelector("[data-ppadd]");if(sel)sel.innerHTML=ppOpts(readPP(pp))})}
+function ppAdd(pp,n){
+  n=String(n||"").trim().replace(/\s+/g," ");if(!n)return;
+  if(readPP(pp).some(x=>norm(x)===norm(n)))return;
+  pp.querySelector("[data-ppadd]").insertAdjacentHTML("beforebegin",ppChip(n));
+}
+async function ppNewOk(btn){
+  const box=btn.closest(".new-pp"),pp=btn.closest(".pp"),inp=box.querySelector("input"),n=inp.value.trim();
+  if(!n){inp.focus();return}
+  try{const r=await addPerson(n);ppAdd(pp,r?r.nom:n);box.remove();ppRefresh();toast(n+" ajouté(e)")}catch(er){toast(failMsg(er))}
+}
 $("#dlg-body").addEventListener("change",e=>{
+  if(e.target.matches("[data-ppadd]")){
+    const sel=e.target,pp=sel.closest(".pp"),v=sel.value;sel.value="";
+    if(v==="__new__"){if(!pp.querySelector(".new-pp")){sel.insertAdjacentHTML("afterend",`<span class="new-pp new-resp"><input class="field" placeholder="Nom et prénom" aria-label="Nom du participant"><button type="button" class="btn sm primary" data-ppnew>Ajouter</button></span>`)}pp.querySelector(".new-pp input").focus();return}
+    if(v){ppAdd(pp,v);ppRefresh()}
+    return;
+  }
   if(e.target.matches('[data-al="res"]')){const r=allocCtx.opts.find(o=>o.id===e.target.value);e.target.closest(".alloc-line").querySelector('[data-al="unit"]').textContent=r?.unite||"";if(dlgMode==="act")refreshActSummary();return}
   if(e.target.matches('[data-tc="res"]')){const r=allocCtx.opts.find(o=>o.id===e.target.value);e.target.closest(".tc-line").querySelector('[data-tc="unit"]').textContent=r?.unite||"";refreshActSummary();return}
   if(e.target.id!=="f-resp")return;
@@ -1254,6 +1298,7 @@ $("#dlg-body").addEventListener("change",e=>{
 });
 $("#dlg-body").addEventListener("keydown",e=>{
   if(e.target.id==="f-newresp"&&e.key==="Enter"){e.preventDefault();confirmNewResp()}
+  if(e.key==="Enter"&&e.target.closest(".new-pp")){e.preventDefault();ppNewOk(e.target.closest(".new-pp").querySelector("[data-ppnew]"));return}
   if(e.key==="Enter"&&e.target.closest("#np")){e.preventDefault();addProjectResource()}
   if(e.key==="Enter"&&e.target.matches('.tk-row input,.alloc-line input,.res-line input')){e.preventDefault()}
 });
@@ -1298,7 +1343,7 @@ $("#dlg-form").addEventListener("submit",async e=>{
       const c=tasks.reduce((s,t)=>s+t.conso.filter(x=>x.resId===o.id).reduce((y,x)=>y+x.qte,0),0);
       if(c>o.dispo+1e-9)return fail(`${o.label} : les tâches demandent ${nf(c)}${o.unite?" "+o.unite:""} mais il ne reste que ${nf(Math.max(o.dispo,0))} en stock. Réduisez les quantités ou augmentez le stock du projet.`);
     }
-    obj={...old,id:dlgId||uid(),titre:nom,statut:$("#f-st").value,dateDebut:deb,dateFin:fin,resultat:$("#f-res").value.trim(),projetId:old.projetId||selId,creeLe:old.creeLe||new Date().toISOString(),taches:tasks};
+    obj={...old,id:dlgId||uid(),titre:nom,participants:readPP($("#f-pp")),statut:$("#f-st").value,dateDebut:deb,dateFin:fin,resultat:$("#f-res").value.trim(),projetId:old.projetId||selId,creeLe:old.creeLe||new Date().toISOString(),taches:tasks};
     obj.allocations=aggregate(tasks);
     msg=dlgId?"Activité mise à jour":"Activité ajoutée";
   }
@@ -1312,7 +1357,7 @@ $("#dlg-form").addEventListener("submit",async e=>{
     if(dlgMode==="task"){
       const a=activites.find(x=>x.id===dlgActId);if(!a)throw{};
       const old=tasksOf(a).find(t=>t.id===dlgId)||{};
-      const t={...old,id:dlgId||uid(),titre:nom,responsable:resp,statut:$("#f-st").value,dateDebut:deb,dateFin:fin,conso:alloc||old.conso||[]};
+      const t={...old,id:dlgId||uid(),titre:nom,responsable:resp,participants:readPP($("#f-pp")),statut:$("#f-st").value,dateDebut:deb,dateFin:fin,conso:alloc||old.conso||[]};
       const ts=tasksOf(a).slice();const i=ts.findIndex(x=>x.id===t.id);i<0?ts.push(t):ts[i]=t;
       await saveTasks(a,ts);openCards.add(a.id);saveOpen();
       toast(dlgId?"Tâche mise à jour":"Tâche ajoutée");
