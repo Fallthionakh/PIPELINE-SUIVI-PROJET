@@ -449,6 +449,13 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
   <div class="dlg-head"><h2 id="me-title">Mon compte</h2><button type="button" class="icon-btn" id="me-x" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="c-body">
     <div id="me-info"></div>
+    <form class="c-form" id="me-nom-form" novalidate>
+      <div class="full" style="font-family:var(--f-display);font-weight:700;font-size:15px">Mon nom affiché</div>
+      <label>Nom et prénom<input class="field" id="me-nom-in" autocomplete="name"></label>
+      <label>Fonction / service <span class="hint">(facultatif)</span><input class="field" id="me-fct-in"></label>
+      <div class="err" id="me-nom-err" hidden></div>
+      <div class="full" style="display:flex;justify-content:flex-end"><button class="btn primary" type="submit">Enregistrer mon nom</button></div>
+    </form>
     <form class="c-form" id="me-form" novalidate>
       <div class="full" style="font-family:var(--f-display);font-weight:700;font-size:15px">Changer mon mot de passe</div>
       <label>Nouveau mot de passe<input class="field" id="me-pw1" type="password" autocomplete="new-password"></label>
@@ -886,7 +893,7 @@ async function retirerMembre(pid,userId){
 }
 
 /* Comptes */
-const dlgC=$("#dlg-c");let cPw=null,cPreProj=null;
+const dlgC=$("#dlg-c");let cPw=null,cPreProj=null,cEdit=null;
 function genPw(){const a="abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const r=new Uint32Array(10);crypto.getRandomValues(r);r.forEach(x=>s+=a[x%a.length]);return s.slice(0,4)+"-"+s.slice(4,8)+s.slice(8)}
 function projetsRattachables(){return projets.filter(p=>isAdmin()||p.gestionnaireId===me.user_id).sort((a,b)=>a.nom.localeCompare(b.nom,"fr"))}
 function renderCompteForm(){
@@ -910,7 +917,8 @@ function renderComptes(){
     return `<div class="c-row${u.actif?"":" off"}" data-u="${esc(u.user_id)}"><div class="who"><span class="avatar" aria-hidden="true">${esc(initials(u.nom))}</span><div style="min-width:0"><div class="nm">${esc(u.nom)} ${tag}${u.actif?"":` <span class="role-tag off">Désactivé</span>`}</div>
       <div class="meta">${esc(u.email)}${u.fonction?" · "+esc(u.fonction):""}</div>
       <div class="meta">${u.role==="membre"?(projs.length?"Projets : "+projs.map(esc).join(", "):"Rattaché(e) à aucun projet")+(admin&&u.gestionnaire_id?" · Espace de "+esc(nomDe(u.gestionnaire_id)):""):`${projs.length} projet${projs.length>1?"s":""} · ${nbM} membre${nbM>1?"s":""}`}</div></div></div>
-      ${gerable?`<div class="c-acts"><button class="btn sm" type="button" data-cpw="${esc(u.user_id)}">Mot de passe</button><button class="btn sm ${u.actif?"danger":""}" type="button" data-cact="${esc(u.user_id)}" data-v="${u.actif?0:1}">${u.actif?"Désactiver":"Réactiver"}</button></div>`:""}
+      ${gerable?`<div class="c-acts"><button class="btn sm" type="button" data-cedit="${esc(u.user_id)}">Modifier</button><button class="btn sm" type="button" data-cpw="${esc(u.user_id)}">Mot de passe</button><button class="btn sm ${u.actif?"danger":""}" type="button" data-cact="${esc(u.user_id)}" data-v="${u.actif?0:1}">${u.actif?"Désactiver":"Réactiver"}</button></div>`:""}
+      ${cEdit===u.user_id?`<div class="c-pw"><input class="field" id="c-ed-nom" value="${esc(u.nom)}" aria-label="Nom et prénom" placeholder="Nom et prénom"><input class="field" id="c-ed-fct" value="${esc(u.fonction||"")}" aria-label="Fonction" placeholder="Fonction / service"><button class="btn sm primary" type="button" data-ceditok="${esc(u.user_id)}">Enregistrer</button><button class="btn sm ghost" type="button" data-ceditno>Annuler</button></div>`:""}
       ${cPw===u.user_id?`<div class="c-pw"><input class="field" id="c-newpw" value="${esc(genPw())}" aria-label="Nouveau mot de passe"><button class="btn sm primary" type="button" data-cpwok="${esc(u.user_id)}">Enregistrer</button><button class="btn sm ghost" type="button" data-cpwno>Annuler</button></div>`:""}
     </div>`;
   };
@@ -956,7 +964,12 @@ $("#c-form").addEventListener("submit",async e=>{
 });
 dlgC.addEventListener("click",async e=>{
   if(e.target.closest("#c-copy")){const t=$("#c-cred-txt").textContent;try{await navigator.clipboard.writeText(t);toast("Identifiants copiés")}catch(_){const r=document.createRange();r.selectNodeContents($("#c-cred-txt"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Texte sélectionné : copiez-le avec Ctrl+C")}return}
-  const pw=e.target.closest("[data-cpw]");if(pw){cPw=pw.dataset.cpw;renderComptes();$("#c-newpw").select();return}
+  const ed=e.target.closest("[data-cedit]");if(ed){cEdit=ed.dataset.cedit;cPw=null;renderComptes();$("#c-ed-nom").select();return}
+  if(e.target.closest("[data-ceditno]")){cEdit=null;renderComptes();return}
+  const eok=e.target.closest("[data-ceditok]");
+  if(eok){const nom=$("#c-ed-nom").value.trim();if(!nom){$("#c-ed-nom").focus();return toast("Indiquez le nom de la personne.")}
+    try{await api({action:"modifier",user_id:eok.dataset.ceditok,nom,fonction:$("#c-ed-fct").value});cEdit=null;await loadAll();render();renderComptes();toast("Nom mis à jour : "+nom)}catch(er){toast(failMsg(er))}return}
+  const pw=e.target.closest("[data-cpw]");if(pw){cPw=pw.dataset.cpw;cEdit=null;renderComptes();$("#c-newpw").select();return}
   if(e.target.closest("[data-cpwno]")){cPw=null;renderComptes();return}
   const ok=e.target.closest("[data-cpwok]");
   if(ok){const v=$("#c-newpw").value;if(v.length<8)return toast("Mot de passe : 8 caractères au minimum.");
@@ -977,9 +990,15 @@ function renderMe(){
 }
 $("#btn-me").onclick=()=>{
   $("#me-info").innerHTML=`<div class="c-row" style="border:0"><div class="who"><span class="avatar">${esc(initials(me.nom))}</span><div><div class="nm">${esc(me.nom)}</div><div class="meta">${esc(me.email)} · ${esc(ROLE_L[me.role]||"")}</div>${me.role==="membre"&&me.gestionnaire_id?`<div class="meta">Gestionnaire : ${esc(nomDe(me.gestionnaire_id))}</div>`:""}</div></div></div>`;
-  $("#me-err").hidden=true;$("#me-pw1").value=$("#me-pw2").value="";dlgMe.showModal();
+  $("#me-err").hidden=true;$("#me-nom-err").hidden=true;$("#me-nom-in").value=me.nom;$("#me-fct-in").value=me.fonction||"";$("#me-pw1").value=$("#me-pw2").value="";dlgMe.showModal();
 };
 $("#me-x").onclick=$("#me-close").onclick=()=>dlgMe.close();
+$("#me-nom-form").addEventListener("submit",async e=>{
+  e.preventDefault();const err=$("#me-nom-err"),nom=$("#me-nom-in").value.trim();
+  if(!nom){err.textContent="Indiquez votre nom.";err.hidden=false;return}
+  try{await api({action:"modifier",user_id:me.user_id,nom,fonction:$("#me-fct-in").value});await loadAll();renderMe();render();dlgMe.close();toast("Nom mis à jour")}
+  catch(er){err.textContent=failMsg(er);err.hidden=false}
+});
 $("#me-out").onclick=async()=>{dlgMe.close();await sb.auth.signOut();location.reload()};
 $("#me-form").addEventListener("submit",async e=>{
   e.preventDefault();const err=$("#me-err"),a=$("#me-pw1").value,b=$("#me-pw2").value;
