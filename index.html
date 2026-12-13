@@ -69,6 +69,8 @@ html,body{margin:0}
 /* Utilisateur connecté */
 .who-chip{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer}
 .who-chip:hover{background:var(--surface-2)}
+#btn-logout:hover{color:var(--s-late);border-color:color-mix(in srgb,var(--s-late) 40%,var(--line))}
+@media (max-width:640px){#btn-logout .lo-lbl{display:none}}
 .who-chip .avatar{width:28px;height:28px;font-size:12px}
 .who-chip b{font-size:13.5px;display:block;line-height:1.1}
 .who-chip small{font-size:11.5px;color:var(--ink-3);display:block}
@@ -398,6 +400,7 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
       <button class="btn" id="btn-comptes" type="button" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/></svg><span id="btn-comptes-lbl">Comptes</span></button>
       <button class="btn primary" id="btn-new-proj" type="button">+ Nouveau projet</button>
       <button class="who-chip" id="btn-me" type="button" aria-label="Mon compte"><span class="avatar" id="me-av"></span><span style="text-align:left"><b id="me-nom"></b><small id="me-role"></small></span></button>
+      <button class="btn" id="btn-logout" type="button" title="Se déconnecter"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="lo-lbl">Se déconnecter</span></button>
     </div>
   </div>
 </header>
@@ -1022,7 +1025,9 @@ $("#me-nom-form").addEventListener("submit",async e=>{
   try{await api({action:"modifier",user_id:me.user_id,nom,fonction:$("#me-fct-in").value});await loadAll();renderMe();render();dlgMe.close();toast("Nom mis à jour")}
   catch(er){err.textContent=failMsg(er);err.hidden=false}
 });
-$("#me-out").onclick=async()=>{dlgMe.close();await sb.auth.signOut();location.reload()};
+async function deconnecter(){try{await sb.auth.signOut()}catch(_){}try{localStorage.removeItem("pp-auth")}catch(_){}location.reload()}
+$("#me-out").onclick=()=>{dlgMe.close();deconnecter()};
+$("#btn-logout").onclick=deconnecter;
 $("#me-form").addEventListener("submit",async e=>{
   e.preventDefault();const err=$("#me-err"),a=$("#me-pw1").value,b=$("#me-pw2").value;
   if(a.length<8){err.textContent="8 caractères au minimum.";err.hidden=false;return}
