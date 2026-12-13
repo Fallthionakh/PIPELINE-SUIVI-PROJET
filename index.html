@@ -557,6 +557,27 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
 .doc-cf .btn{padding:3px 7px;font-size:12px}
 .doc:has(.doc-cf){grid-template-columns:auto minmax(0,1fr);background:var(--s-late-bg)}
 .doc:has(.doc-cf) .doc-acts{grid-column:1/-1;justify-content:flex-end}
+/* Documents dans les formulaires et sur les cartes */
+.fdocs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.fdoc{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 5px;background:var(--surface);max-width:100%;font-weight:400}
+.fdoc.new{border-style:dashed;border-color:var(--accent);background:var(--accent-soft)}
+.fdoc .dico{width:22px;height:26px;font-size:7px;padding-bottom:2px}
+.fdoc .dico::before{width:7px;height:7px}
+.fdoc-n{all:unset;font-size:13px;color:var(--ink);font-weight:600;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+button.fdoc-n:hover{text-decoration:underline}
+.fdoc small{font-size:11px;color:var(--ink-3);white-space:nowrap}
+.fdoc-x{border:0;background:transparent;color:var(--ink-3);cursor:pointer;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;padding:0}
+.fdoc-x:hover{background:var(--s-late-bg);color:var(--s-late)}
+.card-docs{display:flex;flex-direction:column;gap:3px}
+.cdoc{all:unset;display:flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;border-radius:6px;padding:2px 3px;min-width:0}
+.cdoc:hover{background:var(--surface-2)}
+.cdoc:focus-visible{outline:2px solid var(--accent)}
+.cdoc .dico{width:18px;height:22px;font-size:6.5px;padding-bottom:2px}
+.cdoc .dico::before{width:6px;height:6px}
+.cdoc span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdocs{all:unset;cursor:pointer;font-weight:700;color:var(--accent)}
+.tdocs:hover{text-decoration:underline}
+.doc-a{font-size:11px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -897,7 +918,7 @@ function tasksHTML(p,a){
       const conso=(t.conso||[]).map(c=>{const r=pool.find(r=>r.id===c.resId);return r?`${esc(r.libelle)} ${nf(c.qte)}${r.unite?" "+esc(r.unite):""}`:""}).filter(Boolean).join(", ");
       return `<div class="task${t.statut==="effectue"?" done":""}"><input type="checkbox" data-tdone="${key}" ${t.statut==="effectue"?"checked":""} ${canWrite?"":"disabled"} aria-label="Marquer « ${esc(t.titre)} » comme effectuée">
         <button type="button" class="task-t" data-tedit="${key}">${esc(t.titre)}</button>
-        <div class="task-meta">${[t.responsable?esc(t.responsable):"",(t.participants||[]).length?"avec "+(t.participants||[]).map(esc).join(", "):"",t.dateFin?`<span class="${e.s==="en_retard"?"late":""}">${e.s==="en_retard"?"En retard · ":""}fin ${fd(t.dateFin)}</span>`:"",t.statut==="en_cours"?"En cours":"",conso].filter(Boolean).join(" · ")}</div></div>`}).join(""):`<div class="tasks-empty">Aucune tâche. Découpez l'activité en tâches pour suivre la consommation des ressources.</div>`}
+        <div class="task-meta">${[docsLies(a.id,t.id).length?`<button type="button" class="tdocs" data-tdocs="${esc(a.id)}|${esc(t.id)}">📎 ${docsLies(a.id,t.id).length}</button>`:"",t.responsable?esc(t.responsable):"",(t.participants||[]).length?"avec "+(t.participants||[]).map(esc).join(", "):"",t.dateFin?`<span class="${e.s==="en_retard"?"late":""}">${e.s==="en_retard"?"En retard · ":""}fin ${fd(t.dateFin)}</span>`:"",t.statut==="en_cours"?"En cours":"",conso].filter(Boolean).join(" · ")}</div></div>`}).join(""):`<div class="tasks-empty">Aucune tâche. Découpez l'activité en tâches pour suivre la consommation des ressources.</div>`}
   </div>`;
 }
 
@@ -968,6 +989,7 @@ function boardHTML(p,acts){
         ${a.resultat?`<div class="res">${esc(a.resultat)}</div>`:""}
         ${allocChips(p,a)}
         ${a.ressources&&a.ressources.length?`<div class="chips">${a.ressources.map(r=>`<span class="chip">${esc(r.libelle)}${r.qte?` · ${esc(r.qte)}`:""}</span>`).join("")}</div>`:""}
+        ${docsLies(a.id,null).length?`<div class="lbl-sm">Documents</div><div class="card-docs">${docsLies(a.id,null).map(d=>`<button type="button" class="cdoc" data-docview="${esc(d.id)}" title="${esc(d.nom)}">${docIco(d)}<span>${esc(d.nom)}</span></button>`).join("")}</div>`:""}
         ${tasksHTML(p,a)}
         ${e.auto?`<span class="auto">Date de fin dépassée</span>`:""}
         <div class="row">${statusSelect(a)}${canWrite?`<button class="icon-btn" type="button" data-edit="${esc(a.id)}" aria-label="Modifier l'activité"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`:""}</div>
@@ -1353,9 +1375,43 @@ function renderDocs(){
     ${all.length>5?`<input class="field docs-q" id="doc-q" type="search" placeholder="Chercher un document" value="${esc(docQ)}" aria-label="Chercher un document">`:""}
     ${docBusy.length?`<div class="docs-busy">${docBusy.map(n=>`<div><span class="spin"></span>Envoi de ${esc(n)}…</div>`).join("")}</div>`:""}
     <div class="docs-list" id="docs-list">${list.length?list.map(d=>`<div class="doc" data-doc="${esc(d.id)}" tabindex="0" role="button" aria-label="Voir ${esc(d.nom)}">
-      ${docIco(d)}<div class="doc-txt"><div class="doc-n">${esc(d.nom)}</div><div class="doc-m">${[taille(d.taille),dateC(d.created_at),d.ajoute_par?esc(nomDe(d.ajoute_par)):""].filter(Boolean).join(" · ")}</div></div>
+      ${docIco(d)}<div class="doc-txt"><div class="doc-n">${esc(d.nom)}</div><div class="doc-m">${[taille(d.taille),dateC(d.created_at),d.ajoute_par?esc(nomDe(d.ajoute_par)):""].filter(Boolean).join(" · ")}</div>${d.activite_id&&activites.find(a=>a.id===d.activite_id)?`<div class="doc-a">↳ ${esc(activites.find(a=>a.id===d.activite_id).titre)}${d.tache_id?" · tâche":""}</div>`:""}</div>
       <span class="doc-acts">${docDelQ===d.id?`<span class="doc-cf">Supprimer ?<button class="btn sm" type="button" data-docno>Non</button><button class="btn sm danger solid" type="button" data-docdelok="${esc(d.id)}">Oui</button></span>`:`<button class="icon-btn" type="button" data-docdl="${esc(d.id)}" aria-label="Télécharger ${esc(d.nom)}" title="Télécharger"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>${peutSupprDoc(d)?`<button class="icon-btn doc-del" type="button" data-docdelq="${esc(d.id)}" aria-label="Supprimer ${esc(d.nom)}" title="Supprimer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`:""}`}</span></div>`).join(""):all.length?`<p class="muted docs-empty">Aucun document ne correspond.</p>`:""}</div>
     <div class="drop" id="drop"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>${all.length?"Glissez des fichiers ici":"Aucun document. Glissez des fichiers ici"} ou <u>choisissez-les</u></span><small>PDF, photos, vidéos, Word, Excel… 50 Mo max par fichier</small></div>`;
+}
+async function envoyerDoc(pid,f,lien){
+  const chemin=`${pid}/${uid()}-${nomFichier(f.name)}`;
+  const up=await sb.storage.from(BUCKET).upload(chemin,f,{contentType:f.type||"application/octet-stream",upsert:false});
+  if(up.error)throw up.error;
+  const {data,error}=await sb.from("pp_documents").insert({projet_id:pid,nom:f.name,chemin,type:f.type||"",taille:f.size,ajoute_par:me.user_id,...(lien||{})}).select().single();
+  if(error){await sb.storage.from(BUCKET).remove([chemin]);throw error}
+  docs.unshift(data);return data;
+}
+/* Documents joints dans les formulaires d'activité et de tâche */
+let formFiles=[],formDocDel=new Set();
+const docsLies=(actId,tacheId)=>docs.filter(d=>!d.piece&&d.activite_id===actId&&(tacheId===undefined?true:(d.tache_id||null)===(tacheId||null)));
+function formDocsField(liste,titre){
+  formFiles=[];formDocDel=new Set();
+  return `<div class="full fgroup"><span>${titre} <span class="hint">(facultatif · tout type de fichier, 50 Mo max)</span></span>
+    <div class="fdocs" id="fdocs">${fdocsHTML(liste)}</div>
+    <div class="row-btns"><button type="button" class="btn sm" id="fdoc-add"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>Joindre des documents</button></div>
+    <input type="file" id="fdoc-file" multiple hidden></div>`;
+}
+function fdocsHTML(liste){
+  liste=liste||[];
+  const ex=liste.filter(d=>!formDocDel.has(d.id)).map(d=>`<span class="fdoc">${docIco(d)}<button type="button" class="fdoc-n" data-fdocview="${esc(d.id)}" title="Voir">${esc(d.nom)}</button><small>${taille(d.taille)}</small>${peutSupprDoc(d)?`<button type="button" class="fdoc-x" data-fdocdel="${esc(d.id)}" aria-label="Retirer ${esc(d.nom)}">${XSVG}</button>`:""}</span>`);
+  const nv=formFiles.map((f,i)=>`<span class="fdoc new">${docIco({nom:f.name,type:f.type})}<span class="fdoc-n">${esc(f.name)}</span><small>${taille(f.size)} · à envoyer</small><button type="button" class="fdoc-x" data-fdocnew="${i}" aria-label="Retirer ${esc(f.name)}">${XSVG}</button></span>`);
+  return [...ex,...nv].join("")||`<span class="hint">Aucun document joint.</span>`;
+}
+let fdocsListe=[];
+function majFdocs(){const el=$("#fdocs");if(el)el.innerHTML=fdocsHTML(fdocsListe)}
+async function appliquerFormDocs(pid,lien){
+  let n=0;const errs=[];
+  for(const id of formDocDel){const d=docs.find(x=>x.id===id);if(d){try{await supprimerDoc(d)}catch(er){errs.push(d.nom)}}}
+  for(const f of formFiles){try{await envoyerDoc(pid,f,lien);n++}catch(er){errs.push(f.name)}}
+  formFiles=[];formDocDel=new Set();
+  if(errs.length)toast("Non envoyé(s) : "+errs.join(", "));
+  return n;
 }
 async function envoyerFichiers(files){
   const p=projets.find(x=>x.id===selId);if(!p||!files.length)return;
@@ -1365,12 +1421,7 @@ async function envoyerFichiers(files){
   for(const f of ok){
     docBusy.push(f.name);renderDocs();
     try{
-      const chemin=`${p.id}/${uid()}-${nomFichier(f.name)}`;
-      const up=await sb.storage.from(BUCKET).upload(chemin,f,{contentType:f.type||"application/octet-stream",upsert:false});
-      if(up.error)throw up.error;
-      const {data,error}=await sb.from("pp_documents").insert({projet_id:p.id,nom:f.name,chemin,type:f.type||"",taille:f.size,ajoute_par:me.user_id}).select().single();
-      if(error){await sb.storage.from(BUCKET).remove([chemin]);throw error}
-      docs.unshift(data);
+      await envoyerDoc(p.id,f);
     }catch(er){toast(f.name+" : "+failMsg(er))}
     docBusy=docBusy.filter(n=>n!==f.name);renderDocs();
   }
@@ -1505,6 +1556,7 @@ function renderJalons(){
     </button></li>`}).join("")}</ol></div>`:`<p class="muted jal-empty">Aucun jalon. Ajoutez les grandes étapes du projet (démarrage, livrables, validations, paiements…) avec leur date au plus tard.</p>`}`;
 }
 function openJalon(j){
+  formFiles=[];formDocDel=new Set();
   const p=projets.find(x=>x.id===selId);if(!p)return;
   dlgMode="jal";dlgId=j?j.id:null;
   $("#dlg-title").textContent=j?"Modifier le jalon":"Nouveau jalon — "+p.nom;
@@ -1673,6 +1725,7 @@ function checkAlloc(list){
 const stOpts=v=>STATUTS.map(s=>`<option value="${s.k}"${(v||"a_faire")===s.k?" selected":""}>${s.l}</option>`).join("");
 
 function openProj(p){
+  formFiles=[];formDocDel=new Set();
   dlgMode="proj";dlgId=p?p.id:null;
   $("#dlg-title").textContent=p?"Modifier le projet":"Nouveau projet";
   $("#dlg-del").hidden=!p||!gereProjet(p);
@@ -1707,6 +1760,7 @@ function openAct(a){
     <div class="full fgroup"><span>Participants <span class="hint">(facultatif)</span></span>${ppPicker(a?.participants,"f-pp")}</div>
     <label>Statut<select class="field" id="f-st">${stOpts(a?.statut)}</select></label>
     <label class="full">Résultat attendu<textarea class="field" id="f-res" rows="2">${esc(a?.resultat||"")}</textarea></label>
+    ${(fdocsListe=a?docsLies(a.id,null):[],formDocsField(fdocsListe,"Documents de l'activité"))}
     ${actTasksEditor(tasksOf(a))}
     <div class="err" id="f-err" hidden></div>`;
   refreshActSummary();
@@ -1871,6 +1925,7 @@ function openTask(actId,taskId){
     <label>Date de début<input class="field" type="date" id="f-deb" value="${esc(t?.dateDebut||"")}"></label>
     <label>Date de fin<input class="field" type="date" id="f-fin" value="${esc(t?.dateFin||"")}"></label>
     <div class="full fgroup"><span>Participants à la tâche</span>${ppPicker(t?.participants,"f-pp")}</div>
+    ${(fdocsListe=t?docsLies(a.id,t.id):[],formDocsField(fdocsListe,"Documents de la tâche"))}
     ${allocEditor("Ressources allouées à la tâche","prises sur le stock du projet","Le stock du projet est vide. Ajoutez des ressources avec « Modifier le projet » ou depuis le formulaire de l'activité.",t?.conso||[])}
     <div class="err" id="f-err" hidden></div>`;
   dlg.showModal();$("#f-nom").focus();
@@ -1886,6 +1941,10 @@ $("#dlg-body").addEventListener("click",e=>{
   if(e.target.closest("#cf-no"))e.target.closest(".confirm").remove();
   if(e.target.closest("#cf-yes"))doDelete();
   if(e.target.closest("#newresp-ok"))confirmNewResp();
+  if(e.target.closest("#fdoc-add")){$("#fdoc-file").value="";$("#fdoc-file").click();return}
+  const fdn=e.target.closest("[data-fdocnew]");if(fdn){formFiles.splice(+fdn.dataset.fdocnew,1);majFdocs();return}
+  const fdd=e.target.closest("[data-fdocdel]");if(fdd){formDocDel.add(fdd.dataset.fdocdel);majFdocs();return}
+  const fdv=e.target.closest("[data-fdocview]");if(fdv){voirDoc(fdv.dataset.fdocview);return}
   const ppd=e.target.closest("[data-ppdel]");if(ppd){ppd.closest(".pchip").remove();ppRefresh();return}
   const ppn=e.target.closest("[data-ppnew]");if(ppn){ppNewOk(ppn);return}
   if(e.target.closest("#al-add")){
@@ -1920,6 +1979,7 @@ async function ppNewOk(btn){
   try{const r=await addPerson(n);ppAdd(pp,r?r.nom:n);box.remove();ppRefresh();toast(n+" ajouté(e)")}catch(er){toast(failMsg(er))}
 }
 $("#dlg-body").addEventListener("change",e=>{
+  if(e.target.id==="fdoc-file"){const f=[...e.target.files],trop=f.filter(x=>x.size>MAXB);if(trop.length)toast("Trop volumineux (50 Mo max) : "+trop.map(x=>x.name).join(", "));formFiles.push(...f.filter(x=>x.size<=MAXB));majFdocs();return}
   if(e.target.matches("[data-ppadd]")){
     const sel=e.target,pp=sel.closest(".pp"),v=sel.value;sel.value="";
     if(v==="__new__"){if(!pp.querySelector(".new-pp")){sel.insertAdjacentHTML("afterend",`<span class="new-pp new-resp"><input class="field" placeholder="Nom et prénom" aria-label="Nom du participant"><button type="button" class="btn sm primary" data-ppnew>Ajouter</button></span>`)}pp.querySelector(".new-pp input").focus();return}
@@ -2004,17 +2064,19 @@ $("#dlg-form").addEventListener("submit",async e=>{
       const t={...old,id:dlgId||uid(),titre:nom,responsable:resp,participants:readPP($("#f-pp")),statut:$("#f-st").value,dateDebut:deb,dateFin:fin,conso:alloc||old.conso||[]};
       const ts=tasksOf(a).slice();const i=ts.findIndex(x=>x.id===t.id);i<0?ts.push(t):ts[i]=t;
       await saveTasks(a,ts);openCards.add(a.id);saveOpen();
+      const nf2=formFiles.length;if(nf2||formDocDel.size){$("#dlg-ok").textContent=nf2?"Envoi des documents…":"Enregistrement…";await appliquerFormDocs(a.projetId,{activite_id:a.id,tache_id:t.id})}
       toast(dlgId?"Tâche mise à jour":"Tâche ajoutée");
     }else{
       obj.responsable=resp;
       await save(coll,obj);
       if(dlgMode==="act"&&obj.taches.length){openCards.add(obj.id);saveOpen()}
+      if(dlgMode==="act"&&(formFiles.length||formDocDel.size)){$("#dlg-ok").textContent=formFiles.length?"Envoi des documents…":"Enregistrement…";await appliquerFormDocs(obj.projetId,{activite_id:obj.id});openCards.add(obj.id);saveOpen()}
       if(dlgMode==="proj"&&!dlgId)selId=obj.id;
       toast(msg);
     }
     dlg.close();render();
   }catch(er){fail(failMsg(er))}
-  finally{$("#dlg-ok").disabled=false}
+  finally{$("#dlg-ok").disabled=false;$("#dlg-ok").textContent="Enregistrer"}
 });
 
 async function setStatus(id,st){
@@ -2064,6 +2126,8 @@ document.addEventListener("click",e=>{
   const rdo=e.target.closest("[data-rdelok]");if(rdo){const p=projets.find(x=>x.id===selId),id=rdo.dataset.rdelok;resDelQ=null;
     if(allocatedInProject(p.id,id)>0){renderDetail();return toast("Cette ressource est allouée à des activités ou des tâches : retirez-la d'abord de celles-ci.")}
     save("projets",{...p,ressources:poolOf(p).filter(x=>x.id!==id).map(x=>({id:x.id,type:x.type,libelle:x.libelle,quantite:x.qte,unite:x.unite}))}).then(()=>{renderDetail();toast("Ressource supprimée")}).catch(er=>toast(failMsg(er)));return}
+  const dv=e.target.closest("[data-docview]");if(dv){voirDoc(dv.dataset.docview);return}
+  const td=e.target.closest("[data-tdocs]");if(td){const [aid,tid]=td.dataset.tdocs.split("|");const l=docsLies(aid,tid);if(l.length===1)voirDoc(l[0].id);else openTask(aid,tid);return}
   const pt=e.target.closest("[data-ptab]");if(pt){ptab=pt.dataset.ptab;try{localStorage.setItem("pp-tab",ptab)}catch(_){}renderDetail();return}
   const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;try{localStorage.setItem("pp-view",view)}catch(_){}renderDetail()}
 });
