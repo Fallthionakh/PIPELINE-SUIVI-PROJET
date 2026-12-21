@@ -593,6 +593,32 @@ button.fdoc-n:hover{text-decoration:underline}
 .m-time i{font-style:italic}
 .proj-tags{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .proj-msg{display:inline-flex;align-items:center;gap:3px;background:var(--s-late);color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 7px}
+/* ===== Cartes de tâches ===== */
+.tcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:8px;padding:8px 9px;display:flex;flex-direction:column;gap:4px;cursor:grab;box-shadow:var(--shadow)}
+.tcard.dragging{opacity:.5}
+.tcard.ts-effectue{opacity:.75}
+.tcard.ts-effectue .tc-t{text-decoration:line-through;color:var(--ink-3)}
+.tcard.ts-en_retard{border-color:color-mix(in srgb,var(--s-late) 45%,var(--line));border-left-color:var(--ac)}
+.tc-top{display:flex;align-items:flex-start;gap:7px}
+.tc-top input{margin:2px 0 0;accent-color:var(--accent);width:15px;height:15px;flex:0 0 auto}
+.tc-t{all:unset;cursor:pointer;font-weight:700;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.tc-t:hover{text-decoration:underline}
+.tc-t:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.tc-act{font-size:11.5px;font-weight:600;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-solo{font-style:italic;color:var(--ink-3);font-weight:500}
+.tc-row{font-size:12px;color:var(--ink-2)}
+.tc-row.mono{font-size:11.5px}
+.tc-foot{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.tc-rep{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--surface-2);color:var(--ink-2)}
+.tc-rep i{font-style:normal;font-weight:600;opacity:.7;font-size:10px;text-transform:uppercase;letter-spacing:.04em}
+.r-late{background:var(--s-late-bg);color:var(--s-late)}
+.r-soon{background:var(--s-hold-bg);color:var(--s-hold)}
+.r-run{background:var(--s-run-bg);color:var(--s-run)}
+.r-ok{background:var(--s-done-bg);color:var(--s-done)}
+.r-todo{background:var(--s-todo-bg);color:var(--s-todo)}
+.tc-ic{font-size:11.5px;color:var(--ink-3)}
+.tc-res{font-size:11px;color:var(--ink-3);border-top:1px dashed var(--line);padding-top:4px}
+.act-filtre{width:auto;max-width:220px;padding:5px 8px;font-size:13px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -771,14 +797,43 @@ const fcfa=n=>(n||n===0)&&n!==""?Number(n).toLocaleString("fr-FR")+" FCFA":"—"
 const daysBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 
 /* Statut effectif : passe automatiquement « En retard » si la date de fin est dépassée */
+/* Statut effectif : effectué, suspendu et annulé sont choisis ; sinon les dates décident.
+   Date de fin dépassée -> en retard ; date de début atteinte -> en cours ; sinon à faire. */
 function eff(o){
   const s=o.statut||"a_faire";
   if(s==="effectue"||s==="annule"||s==="suspendu")return{s,auto:false};
-  if(o.dateFin&&o.dateFin<todayISO&&s!=="en_retard")return{s:"en_retard",auto:true};
-  return{s,auto:false};
+  if(o.dateFin&&o.dateFin<todayISO)return{s:"en_retard",auto:s!=="en_retard"};
+  if(s==="en_cours")return{s,auto:false};
+  if(o.dateDebut&&o.dateDebut<=todayISO)return{s:"en_cours",auto:true};
+  return{s:"a_faire",auto:false};
+}
+/* Statut d'une activité : celui de ses tâches quand elle en a */
+function effAct(a){
+  const s=a.statut||"a_faire";
+  if(s==="annule"||s==="suspendu")return{s,auto:false};
+  const ts=tasksOf(a);
+  if(!ts.length)return eff(a);
+  const st=ts.map(t=>eff(t).s).filter(x=>x!=="annule");
+  if(!st.length)return{s:"annule",auto:true};
+  if(st.every(x=>x==="effectue"))return{s:"effectue",auto:true};
+  if(s==="effectue")return{s,auto:false};
+  if(st.includes("en_retard"))return{s:"en_retard",auto:true};
+  if(st.includes("en_cours")||st.includes("effectue"))return{s:"en_cours",auto:true};
+  if(st.every(x=>x==="suspendu"))return{s:"suspendu",auto:true};
+  if(a.dateFin&&a.dateFin<todayISO)return{s:"en_retard",auto:true};
+  return{s:"a_faire",auto:true};
+}
+/* Repère de temps lisible pour une tâche ou une activité */
+function repere(o,e){
+  if(e.s==="effectue")return{k:"ok",t:"Terminée"};
+  if(e.s==="annule"||e.s==="suspendu")return{k:"off",t:SL[e.s]};
+  if(e.s==="en_retard"&&o.dateFin)return{k:"late",t:`Retard de ${daysBetween(o.dateFin,todayISO)} j`};
+  if(o.dateDebut&&o.dateDebut>todayISO){const d=daysBetween(todayISO,o.dateDebut);return{k:"todo",t:d===1?"Commence demain":`Commence dans ${d} j`}}
+  if(o.dateFin){const d=daysBetween(todayISO,o.dateFin);return{k:d<=3?"soon":"run",t:d===0?"Se termine aujourd'hui":`Reste ${d} j`}}
+  return{k:"na",t:"Sans date"};
 }
 const pill=(s,extra="")=>`<span class="pill st-${s}">${SL[s]||s}${extra}</span>`;
-const TSTAT=[{k:"a_faire",l:"À faire"},{k:"en_cours",l:"En cours"},{k:"effectue",l:"Effectué"}];
+const TSTAT=[{k:"a_faire",l:"À faire"},{k:"en_cours",l:"En cours"},{k:"effectue",l:"Effectué"},{k:"suspendu",l:"Suspendu"},{k:"annule",l:"Annulé"}];
 
 /* Ressources : stock du projet → allouées aux activités → consommées par les tâches */
 const parseNum=s=>{if(typeof s==="number")return s;const m=String(s??"").replace(/[\s  ]/g,"").replace(",",".").match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0};
@@ -837,22 +892,28 @@ const monEspace=()=>me?(me.role==="membre"?me.gestionnaire_id:me.user_id):null;
 const profil=id=>profils.find(x=>x.user_id===id);
 const nomDe=id=>(profil(id)||{}).nom||"Compte inconnu";
 const membresDe=pid=>membres.filter(m=>m.projet_id===pid).map(m=>profil(m.user_id)).filter(Boolean);
-try{view=localStorage.getItem("pp-view")||"pipeline";selId=localStorage.getItem("pp-sel")}catch(e){}
+try{view=localStorage.getItem("pp-view2")||"taches";selId=localStorage.getItem("pp-sel")}catch(e){}
 
 function actsOf(pid){return activites.filter(a=>a.projetId===pid)}
 function progress(pid){
-  const as=actsOf(pid).filter(a=>a.statut!=="annule");
-  if(!as.length)return null;
-  return Math.round(100*as.filter(a=>a.statut==="effectue").length/as.length);
+  let tot=0,done=0;
+  actsOf(pid).forEach(a=>{
+    const ts=tasksOf(a).filter(t=>t.statut!=="annule");
+    if(ts.length){tot+=ts.length;done+=ts.filter(t=>t.statut==="effectue").length}
+    else if(effAct(a).s!=="annule"){tot++;if(effAct(a).s==="effectue")done++}
+  });
+  return tot?Math.round(100*done/tot):null;
 }
+const toutesTaches=pid=>actsOf(pid).flatMap(a=>tasksOf(a).map(t=>({a,t})));
 
 /* Rendu */
 function renderKpis(){
-  const ps=projets.map(eff), as=activites.map(eff);
+  const ps=projets.map(eff), as=activites.map(effAct), ts=activites.flatMap(a=>tasksOf(a)).map(eff);
   const c=(arr,k)=>arr.filter(x=>x.s===k).length;
   const k=(n,l,cl)=>`<div class="kpi${cl?" "+cl:""}${cl&&!n?" zero":""}"><b>${n}</b><span>${l}</span></div>`;
   $("#kpis").innerHTML=`<div class="kpi-grp"><span class="kpi-h">Projets</span>${k(projets.length,"au total")}${k(c(ps,"en_cours"),"en cours","run")}${k(c(ps,"en_retard"),"en retard","late")}</div>
-    <div class="kpi-grp"><span class="kpi-h">Activités</span>${k(activites.length,"suivies")}${k(c(as,"en_cours"),"en cours","run")}${k(c(as,"en_retard"),"en retard","late")}${k(c(as,"effectue"),"effectuées","done")}</div>`;
+    <div class="kpi-grp"><span class="kpi-h">Tâches</span>${k(ts.length,"au total")}${k(c(ts,"a_faire"),"à venir")}${k(c(ts,"en_cours"),"en cours","run")}${k(c(ts,"en_retard"),"en retard","late")}${k(c(ts,"effectue"),"effectuées","done")}</div>
+    <div class="kpi-grp"><span class="kpi-h">Activités</span>${k(activites.length,"suivies")}${k(c(as,"en_retard"),"en retard","late")}${k(c(as,"effectue"),"effectuées","done")}</div>`;
 }
 
 function renderFilter(){
@@ -951,7 +1012,7 @@ function renderDetail(){
   const tab=["act","res","info"].includes(ptab)?ptab:"act";
   const tabBtn=(k,l,n)=>`<button type="button" class="ptab" role="tab" data-ptab="${k}" aria-selected="${tab===k}">${l}${n!==undefined?`<span class="pt-n">${n}</span>`:""}</button>`;
   let pane="";
-  if(tab==="act")pane=acts.length?(view==="pipeline"?boardHTML(p,acts):tableHTML(p,acts)):`<div class="empty" style="padding:28px 20px"><p>Aucune activité pour ce projet. Ajoutez les activités à surveiller avec leurs ressources, leur période et leurs responsables.</p>${canWrite?`<button class="btn primary sm" type="button" id="add-act-2">+ Ajouter une activité</button>`:""}</div>`;
+  if(tab==="act")pane=acts.length?(view==="taches"?boardTachesHTML(p,acts):view==="pipeline"?boardHTML(p,acts):tableHTML(p,acts)):`<div class="empty" style="padding:28px 20px"><p>Aucune activité pour ce projet. Ajoutez les activités à surveiller avec leurs ressources, leur période et leurs responsables.</p>${canWrite?`<button class="btn primary sm" type="button" id="add-act-2">+ Ajouter une activité</button>`:""}</div>`;
   else if(tab==="res")pane=resSection(p);
   else pane=`<div class="info-grid">
       <div><div class="lbl">Description</div><p>${esc(p.description||"—")}</p></div>
@@ -974,9 +1035,10 @@ function renderDetail(){
       </div>
     </div>
     <div class="ptabs" role="tablist">
-      ${tabBtn("act","Activités",acts.length)}${tabBtn("res","Ressources",nbRes)}${tabBtn("info","Infos et équipe",team)}
+      ${tabBtn("act","Activités et tâches",acts.length+toutesTaches(p.id).length)}${tabBtn("res","Ressources",nbRes)}${tabBtn("info","Infos et équipe",team)}
       ${tab==="act"?`<div class="pt-tools">${view==="pipeline"&&acts.length?`<button class="btn sm ghost" type="button" data-all="open">Tout déplier</button><button class="btn sm ghost" type="button" data-all="close">Tout replier</button>`:""}
-      <div class="seg" role="group" aria-label="Affichage"><button type="button" data-view="pipeline" aria-pressed="${view==="pipeline"}">Pipeline</button><button type="button" data-view="table" aria-pressed="${view==="table"}">Tableau</button></div></div>`:""}
+      ${view==="taches"&&acts.length>1?`<select class="field act-filtre" id="act-filtre" aria-label="Filtrer par activité"><option value="">Toutes les activités</option>${acts.map(a=>`<option value="${esc(a.id)}"${actFiltre===a.id?" selected":""}>${esc(a.titre)}</option>`).join("")}</select>`:""}
+      <div class="seg" role="group" aria-label="Affichage"><button type="button" data-view="taches" aria-pressed="${view==="taches"}">Tâches</button><button type="button" data-view="pipeline" aria-pressed="${view==="pipeline"}">Activités</button><button type="button" data-view="table" aria-pressed="${view==="table"}">Tableau</button></div></div>`:""}
     </div>
     <div class="pane">${pane}</div>`;
 }
@@ -986,12 +1048,45 @@ function statusSelect(a){
 }
 function sortActs(as){return as.slice().sort((a,b)=>(a.dateFin||"9999").localeCompare(b.dateFin||"9999"))}
 
-function boardHTML(p,acts){
-  const cols=STATUTS.map(s=>acts.some(a=>eff(a).s===s.k)?"minmax(190px,1.4fr)":"minmax(120px,.75fr)").join(" ");
+const ACOL=["#1f6b5c","#1d5fa8","#a15c07","#7a3fb0","#c43e1c","#227a3d","#56605a","#b42318"];
+let actFiltre="";
+function boardTachesHTML(p,acts){
+  const couleur=Object.fromEntries(acts.map((a,i)=>[a.id,ACOL[i%ACOL.length]]));
+  const items=[];
+  acts.forEach(a=>{
+    if(actFiltre&&a.id!==actFiltre)return;
+    const ts=tasksOf(a);
+    if(ts.length)ts.forEach(t=>items.push({a,t,e:eff(t)}));
+    else items.push({a,t:null,e:effAct(a)});
+  });
+  const cols=STATUTS.map(s=>items.some(x=>x.e.s===s.k)?"minmax(190px,1.4fr)":"minmax(105px,.6fr)").join(" ");
+  const carte=({a,t,e})=>{
+    const o=t||a,r=repere(o,e),du=dureeJ(o.dateDebut,o.dateFin),key=esc(a.id)+"|"+(t?esc(t.id):"");
+    const ress=t?(t.conso||[]):totalAlloc(a),pool=poolOf(p);
+    const res=ress.map(c=>{const x=pool.find(r=>r.id===c.resId);return x?`${esc(x.libelle)} ${nf(c.qte)}${x.unite?" "+esc(x.unite):""}`:""}).filter(Boolean);
+    const nd=t?docsLies(a.id,t.id).length:docsLies(a.id,null).length;
+    const parts=(o.participants||[]).length;
+    return `<div class="tcard ts-${e.s}" draggable="${canWrite}" data-tk="${key}" style="--ac:${couleur[a.id]}">
+      <div class="tc-top">${t?`<input type="checkbox" data-tdone="${key}" ${t.statut==="effectue"?"checked":""} ${canWrite?"":"disabled"} aria-label="Marquer « ${esc(t.titre)} » comme effectuée">`:""}
+        <button type="button" class="tc-t" data-tkopen="${key}">${esc(t?t.titre:a.titre)}</button></div>
+      <div class="tc-act" title="Activité">${t?"↳ "+esc(a.titre):`<span class="tc-solo">Activité sans tâche</span>`}</div>
+      ${o.responsable||parts?`<div class="tc-row">${esc(o.responsable||"")}${parts?` <span class="muted">+${parts}</span>`:""}</div>`:""}
+      <div class="tc-row mono">${fd(o.dateDebut)} → ${fd(o.dateFin)}${du>0?` · ${du} j`:""}</div>
+      <div class="tc-foot"><span class="tc-rep r-${r.k}">${esc(r.t)}${e.auto?` <i title="Statut calculé à partir des dates">auto</i>`:""}</span>${nd?`<span class="tc-ic" title="${nd} document${nd>1?"s":""}">📎 ${nd}</span>`:""}</div>
+      ${res.length?`<div class="tc-res">${res.join(" · ")}</div>`:""}
+    </div>`;
+  };
   return `<div class="board-scroll"><div class="board" style="grid-template-columns:${cols}">${STATUTS.map(s=>{
-    const items=sortActs(acts.filter(a=>eff(a).s===s.k));
+    const its=items.filter(x=>x.e.s===s.k).sort((x,y)=>((x.t||x.a).dateFin||"9999").localeCompare((y.t||y.a).dateFin||"9999"));
+    return `<div class="col" data-col="${s.k}"><div class="col-head">${pill(s.k)}<span class="n">${its.length}</span></div>
+      ${its.length?its.map(carte).join(""):`<div class="col-empty">${canWrite&&s.k!=="en_retard"?"Glissez une tâche ici":s.k==="en_retard"?"Aucun retard":"—"}</div>`}</div>`}).join("")}</div></div>`;
+}
+function boardHTML(p,acts){
+  const cols=STATUTS.map(s=>acts.some(a=>effAct(a).s===s.k)?"minmax(190px,1.4fr)":"minmax(120px,.75fr)").join(" ");
+  return `<div class="board-scroll"><div class="board" style="grid-template-columns:${cols}">${STATUTS.map(s=>{
+    const items=sortActs(acts.filter(a=>effAct(a).s===s.k));
     return `<div class="col" data-col="${s.k}"><div class="col-head">${pill(s.k)}<span class="n">${items.length}</span></div>
-      ${items.length?items.map(a=>{const e=eff(a),op=openCards.has(a.id);return `<div class="card${op?" open":""}" draggable="${canWrite}" data-a="${esc(a.id)}">
+      ${items.length?items.map(a=>{const e=effAct(a),op=openCards.has(a.id);return `<div class="card${op?" open":""}" draggable="${canWrite}" data-a="${esc(a.id)}">
         <div class="card-top">
           <h4>${esc(a.titre)}</h4>
           <button class="tog" type="button" data-tog="${esc(a.id)}" aria-expanded="${op}" aria-controls="cb-${esc(a.id)}" aria-label="${op?"Masquer":"Afficher"} le détail"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1015,7 +1110,7 @@ function boardHTML(p,acts){
 
 function tableHTML(p,acts){
   return `<div class="table-scroll"><table><thead><tr><th>Activité et tâches</th><th>Responsable</th><th>Début</th><th>Fin</th><th>Ressources allouées</th><th>Résultat attendu</th><th>Statut</th><th></th></tr></thead><tbody>
-    ${sortActs(acts).map(a=>{const e=eff(a);return `<tr><td style="min-width:240px"><div class="t" style="margin-bottom:6px">${esc(a.titre)}</div>${tasksHTML(p,a)}</td><td>${esc(a.responsable||"—")}${(a.coResponsables||[]).length?`<div class="parts" style="margin-top:4px">co : ${a.coResponsables.map(esc).join(", ")}</div>`:""}${(a.participants||[]).length?`<div class="parts" style="margin-top:4px">+ ${a.participants.map(esc).join(", ")}</div>`:""}</td><td class="mono">${fd(a.dateDebut)}</td><td class="mono">${fd(a.dateFin)}</td>
+    ${sortActs(acts).map(a=>{const e=effAct(a);return `<tr><td style="min-width:240px"><div class="t" style="margin-bottom:6px">${esc(a.titre)}</div>${tasksHTML(p,a)}</td><td>${esc(a.responsable||"—")}${(a.coResponsables||[]).length?`<div class="parts" style="margin-top:4px">co : ${a.coResponsables.map(esc).join(", ")}</div>`:""}${(a.participants||[]).length?`<div class="parts" style="margin-top:4px">+ ${a.participants.map(esc).join(", ")}</div>`:""}</td><td class="mono">${fd(a.dateDebut)}</td><td class="mono">${fd(a.dateFin)}</td>
       <td>${totalAlloc(a).length?allocChips(p,a).replace(/<div class="lbl-sm">.*?<\/div>/,""):(a.ressources&&a.ressources.length?a.ressources.map(r=>esc(r.libelle)+(r.qte?" ("+esc(r.qte)+")":"")).join(", "):"—")}</td>
       <td>${esc(a.resultat||"—")}</td><td><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">${pill(e.s,e.auto?" (auto)":"")}${canWrite?statusSelect(a):""}</div></td>
       <td>${canWrite?`<button class="btn sm ghost" type="button" data-edit="${esc(a.id)}">Modifier</button>`:""}</td></tr>`}).join("")}
@@ -2153,11 +2248,13 @@ document.addEventListener("click",e=>{
     save("projets",{...p,ressources:poolOf(p).filter(x=>x.id!==id).map(x=>({id:x.id,type:x.type,libelle:x.libelle,quantite:x.qte,unite:x.unite}))}).then(()=>{renderDetail();toast("Ressource supprimée")}).catch(er=>toast(failMsg(er)));return}
   const dv=e.target.closest("[data-docview]");if(dv){voirDoc(dv.dataset.docview);return}
   const td=e.target.closest("[data-tdocs]");if(td){const [aid,tid]=td.dataset.tdocs.split("|");const l=docsLies(aid,tid);if(l.length===1)voirDoc(l[0].id);else openTask(aid,tid);return}
+  const tko=e.target.closest("[data-tkopen]");if(tko){const [aid,tid]=tko.dataset.tkopen.split("|");if(tid)openTask(aid,tid);else openAct(activites.find(x=>x.id===aid));return}
   const pt=e.target.closest("[data-ptab]");if(pt){ptab=pt.dataset.ptab;try{localStorage.setItem("pp-tab",ptab)}catch(_){}renderDetail();return}
-  const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;try{localStorage.setItem("pp-view",view)}catch(_){}renderDetail()}
+  const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;try{localStorage.setItem("pp-view2",view)}catch(_){}renderDetail()}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest&&e.target.closest(".rs-f")){e.preventDefault();const b=document.querySelector("[data-rfok]");if(b)b.click()}});
 document.addEventListener("change",async e=>{
+  if(e.target.id==="act-filtre"){actFiltre=e.target.value;renderDetail();return}
   const s=e.target.closest("[data-st]");if(s)return setStatus(s.dataset.st,s.value);
   const cb=e.target.closest("[data-tdone]");
   if(cb){
@@ -2172,10 +2269,22 @@ $("#fstat").addEventListener("change",renderList);
 
 /* Glisser-déposer dans le pipeline */
 let dragId=null;
+let dragTk=null;
+async function setTaskStatus(key,st){
+  const [aid,tid]=key.split("|"),a=activites.find(x=>x.id===aid);if(!a)return;
+  if(!tid){return setStatus(aid,st)}
+  const ts=tasksOf(a).map(t=>t.id===tid?{...t,statut:st}:t);
+  try{await saveTasks(a,ts);toast("Tâche : "+SL[st])}catch(er){toast(failMsg(er))}
+}
+document.addEventListener("dragstart",e=>{const tc=e.target.closest&&e.target.closest(".tcard");if(tc&&canWrite){dragTk=tc.dataset.tk;tc.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragTk)}catch(_){}return}});
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".card");if(!c||!canWrite)return;dragId=c.dataset.a;c.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}});
-document.addEventListener("dragend",()=>{document.querySelectorAll(".dragging,.over").forEach(x=>x.classList.remove("dragging","over"));dragId=null});
-document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col");if(!col||!dragId)return;e.preventDefault();document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
-document.addEventListener("drop",e=>{const col=e.target.closest&&e.target.closest(".col");if(!col||!dragId)return;e.preventDefault();const id=dragId;col.classList.remove("over");setStatus(id,col.dataset.col)});
+document.addEventListener("dragend",()=>{document.querySelectorAll(".dragging,.over").forEach(x=>x.classList.remove("dragging","over"));dragId=null;dragTk=null});
+document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col");if(!col||!(dragId||dragTk))return;e.preventDefault();document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
+document.addEventListener("drop",e=>{const col=e.target.closest&&e.target.closest(".col");if(!col||!(dragId||dragTk))return;e.preventDefault();col.classList.remove("over");
+  const st=col.dataset.col;
+  if(st==="en_retard"){dragId=dragTk=null;return toast("Le retard se calcule tout seul quand la date de fin est dépassée.")}
+  if(dragTk){const k=dragTk;dragTk=null;return setTaskStatus(k,st)}
+  const id=dragId;setStatus(id,st)});
 
 /* Démarrage */
 renderFilter();
