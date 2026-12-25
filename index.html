@@ -640,6 +640,8 @@ button.fdoc-n:hover{text-decoration:underline}
 .tc-ech.late{color:var(--s-late);font-weight:600}
 @media (max-width:1100px){.ac-form{grid-template-columns:1fr 1fr 1fr}.ac-form [data-af="titre"]{grid-column:1/-1}}
 @media (max-width:560px){.ac-form{grid-template-columns:1fr 1fr}.ac-row{grid-template-columns:minmax(0,1fr) auto;}.ac-grip{display:none}.ac-btns,.ac-row .doc-cf{grid-column:1/-1;justify-content:flex-end}}
+.ac-pipe{background:var(--surface-2)}
+.ac-src{font-weight:600;color:var(--accent)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -1858,15 +1860,33 @@ function renderActions(){
   const p=projets.find(x=>x.id===selId);
   if(!p){el.hidden=true;return}
   el.hidden=false;
-  const list=actionsDe(p.id),late=list.filter(x=>(x.echeance||x.date_fin)&&(x.echeance||x.date_fin)<todayISO).length;
-  el.innerHTML=`<div class="jal-head"><div><h3>Actions à faire</h3><span class="docs-sub">${list.length?`${list.length} action${list.length>1?"s":""} en attente${late?` · <b class="late-t">${late} échéance${late>1?"s":""} dépassée${late>1?"s":""}</b>`:""} · glissez une action dans le pipeline (colonne « En cours ») ou utilisez « Démarrer »`:"Notez ici les actions à mener ; démarrez-les quand elles commencent : elles rejoignent le pipeline comme tâches."}</span></div></div>
+  const list=actionsDe(p.id),pipe=pipeAFaire(p.id),all=[...list,...pipe];
+  const late=all.filter(x=>(x.echeance||x.date_fin)&&(x.echeance||x.date_fin)<todayISO).length;
+  el.innerHTML=`<div class="jal-head"><div><h3>Actions à faire</h3><span class="docs-sub">${all.length?`${all.length} action${all.length>1?"s":""} à démarrer${pipe.length?` (dont ${pipe.length} du pipeline)`:""}${late?` · <b class="late-t">${late} échéance${late>1?"s":""} dépassée${late>1?"s":""}</b>`:""} · glissez une action dans le pipeline (colonne « En cours ») ou utilisez « Démarrer »`:"Notez ici les actions à mener ; démarrez-les quand elles commencent : elles rejoignent le pipeline comme tâches."}</span></div></div>
     ${canWrite?actRowForm(null,""):""}
     <div class="ac-list">${list.map(x=>actEdit===x.id?actRowForm(x,x.id):`<div class="ac-row" draggable="${canWrite}" data-acid="${esc(x.id)}">
       <span class="ac-grip" aria-hidden="true">⋮⋮</span>
       <div class="ac-main"><b>${esc(x.titre)}</b><span class="ac-meta">${[x.responsable?esc(x.responsable):"",x.date_debut||x.date_fin?`<span class="mono">${fd(x.date_debut)} → ${fd(x.date_fin)}</span>`:"",x.echeance?`Échéance <span class="mono">${fd(x.echeance)}</span>`:""].filter(Boolean).join(" · ")||"Sans responsable ni date"}</span></div>
       ${echBadge(x)}
       ${canWrite?(actDelQ===x.id?`<span class="doc-cf">Supprimer ?<button class="btn sm" type="button" data-acdelno>Non</button><button class="btn sm danger solid" type="button" data-acdelok="${esc(x.id)}">Oui</button></span>`:`<span class="ac-btns"><button class="btn sm primary" type="button" data-acstart="${esc(x.id)}" title="Passer en cours">▶ Démarrer</button><button class="icon-btn" type="button" data-acedit="${esc(x.id)}" title="Modifier" aria-label="Modifier"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="icon-btn" type="button" data-acdelq="${esc(x.id)}" title="Supprimer" aria-label="Supprimer">${XSVG}</button></span>`):""}
+    </div>`).join("")}${pipe.map(x=>`<div class="ac-row ac-pipe" draggable="${canWrite}" data-pk="${esc(x.key)}">
+      <span class="ac-grip" aria-hidden="true">⋮⋮</span>
+      <div class="ac-main"><b>${esc(x.titre)}</b><span class="ac-meta"><span class="ac-src">${x.tid?"Tâche · "+esc(x.act):"Activité"}</span>${[x.responsable?esc(x.responsable):"",x.date_debut||x.date_fin?`<span class="mono">${fd(x.date_debut)} → ${fd(x.date_fin)}</span>`:"",x.echeance?`Échéance <span class="mono">${fd(x.echeance)}</span>`:"",x.date_debut&&x.date_debut<todayISO?`<span class="late-t">devait démarrer le ${fd(x.date_debut)}</span>`:""].filter(Boolean).map(v=>" · "+v).join("")}</span></div>
+      ${echBadge(x)}
+      ${canWrite?`<span class="ac-btns"><button class="btn sm primary" type="button" data-pkstart="${esc(x.key)}" title="Passer en cours">▶ Démarrer</button><button class="icon-btn" type="button" data-pkedit="${esc(x.key)}" title="Modifier" aria-label="Modifier"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></span>`:""}
     </div>`).join("")}</div>`;
+}
+/* Éléments du pipeline que personne n'a encore démarrés (statut « À faire » enregistré) */
+const cleanT=t=>String(t||"").replace(/^[\s\-–•·]+/,"").trim()||"(sans titre)";
+function pipeAFaire(pid){
+  const out=[];
+  for(const a of actsOf(pid)){
+    if(["annule","suspendu","effectue"].includes(a.statut))continue;
+    const ts=tasksOf(a);
+    if(!ts.length){if((a.statut||"a_faire")==="a_faire")out.push({key:a.id+"|",tid:"",titre:cleanT(a.titre),responsable:a.responsable,date_debut:a.dateDebut,date_fin:a.dateFin,echeance:a.echeance||""});continue}
+    for(const t of ts)if((t.statut||"a_faire")==="a_faire")out.push({key:a.id+"|"+t.id,tid:t.id,act:cleanT(a.titre),titre:cleanT(t.titre),responsable:t.responsable,date_debut:t.dateDebut,date_fin:t.dateFin,echeance:t.echeance||""});
+  }
+  return out.sort((a,b)=>(a.echeance||a.date_fin||"9999").localeCompare(b.echeance||b.date_fin||"9999"));
 }
 function lireActForm(box){
   const g=k=>box.querySelector(`[data-af="${k}"]`).value;
@@ -1925,7 +1945,17 @@ $("#actions").addEventListener("click",async e=>{
   const dq=e.target.closest("[data-acdelq]");if(dq){actDelQ=dq.dataset.acdelq;return renderActions()}
   if(e.target.closest("[data-acdelno]")){actDelQ=null;return renderActions()}
   const dok=e.target.closest("[data-acdelok]");if(dok){const {error}=await sb.from("pp_actions").delete().eq("id",dok.dataset.acdelok);if(error)return toast(failMsg(error));actions=actions.filter(y=>y.id!==dok.dataset.acdelok);actDelQ=null;renderActions();return toast("Action supprimée")}
+  const pk=e.target.closest("[data-pkstart]");if(pk){await setTaskStatus(pk.dataset.pkstart,"en_cours");return}
+  const pe=e.target.closest("[data-pkedit]");if(pe){const[aid,tid]=pe.dataset.pkedit.split("|");if(tid)return openTask(aid,tid);return openAct(activites.find(x=>x.id===aid))}
   const st=e.target.closest("[data-acstart]");if(st)return demarrerAction(st.dataset.acstart,"en_cours");
+});
+$("#actions").addEventListener("change",e=>{
+  const box=e.target.closest(".ac-form");if(!box)return;
+  const g=k=>box.querySelector(`[data-af="${k}"]`),k=e.target.dataset.af;
+  if(k==="fin"&&g("fin").value&&(!g("ech").value||g("ech").dataset.auto)){g("ech").value=g("fin").value;g("ech").dataset.auto="1"}
+  if(k==="ech")delete g("ech").dataset.auto;
+  if(k==="deb"&&g("deb").value&&g("fin").value&&g("fin").value<g("deb").value){g("fin").value=g("deb").value;if(g("ech").dataset.auto)g("ech").value=g("deb").value}
+  if(k==="titre"||k==="deb"){if(!g("resp").value&&me&&me.nom&&[...g("resp").options].some(o=>o.value===me.nom))g("resp").value=me.nom}
 });
 $("#actions").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".ac-form")){e.preventDefault();const b=e.target.closest(".ac-form").querySelector("[data-acsave]");b.click()}});
 
@@ -2329,9 +2359,10 @@ $("#dlg-form").addEventListener("submit",async e=>{
   finally{$("#dlg-ok").disabled=false;$("#dlg-ok").textContent="Enregistrer"}
 });
 
+const debutSiDemarre=(o,st)=>st==="en_cours"&&(!o.dateDebut||o.dateDebut>todayISO)?{dateDebut:todayISO}:{};
 async function setStatus(id,st){
   const a=activites.find(x=>x.id===id);if(!a||a.statut===st)return;
-  const obj={...a,statut:st};
+  const obj={...a,statut:st,...debutSiDemarre(a,st)};
   try{
     if(!local){const i=activites.indexOf(a);activites[i]=obj;render()}
     await save("activites",obj);toast("Statut : "+SL[st]);
@@ -2403,12 +2434,13 @@ let dragTk=null;
 async function setTaskStatus(key,st){
   const [aid,tid]=key.split("|"),a=activites.find(x=>x.id===aid);if(!a)return;
   if(!tid){return setStatus(aid,st)}
-  const ts=tasksOf(a).map(t=>t.id===tid?{...t,statut:st}:t);
+  const ts=tasksOf(a).map(t=>t.id===tid?{...t,statut:st,...debutSiDemarre(t,st)}:t);
   try{await saveTasks(a,ts);toast("Tâche : "+SL[st])}catch(er){toast(failMsg(er))}
 }
 let dragAc=null;
-document.addEventListener("dragstart",e=>{const ar=e.target.closest&&e.target.closest(".ac-row");if(ar&&canWrite){dragAc=ar.dataset.acid;ar.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragAc)}catch(_){}document.querySelectorAll(".col").forEach(c=>c.classList.add("drop-ok"))}});
-document.addEventListener("dragstart",e=>{const tc=e.target.closest&&e.target.closest(".tcard");if(tc&&canWrite){dragTk=tc.dataset.tk;tc.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragTk)}catch(_){}return}});
+document.addEventListener("dragstart",e=>{const pr=e.target.closest&&e.target.closest(".ac-row[data-pk]");if(pr&&canWrite){dragTk=pr.dataset.pk;pr.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragTk)}catch(_){}document.querySelectorAll(".col").forEach(c=>c.classList.add("drop-ok"));return}
+  const ar=e.target.closest&&e.target.closest(".ac-row[data-acid]");if(ar&&canWrite){dragAc=ar.dataset.acid;ar.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragAc)}catch(_){}document.querySelectorAll(".col").forEach(c=>c.classList.add("drop-ok"))}});
+document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".ac-row"))return;const tc=e.target.closest&&e.target.closest(".tcard");if(tc&&canWrite){dragTk=tc.dataset.tk;tc.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragTk)}catch(_){}return}});
 document.addEventListener("dragstart",e=>{const c=e.target.closest&&e.target.closest(".card");if(!c||!canWrite)return;dragId=c.dataset.a;c.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}});
 document.addEventListener("dragend",()=>{document.querySelectorAll(".dragging,.over,.drop-ok").forEach(x=>x.classList.remove("dragging","over","drop-ok"));dragId=null;dragTk=null;dragAc=null});
 document.addEventListener("dragover",e=>{const col=e.target.closest&&e.target.closest(".col");if(!col||!(dragId||dragTk||dragAc))return;e.preventDefault();document.querySelectorAll(".col.over").forEach(x=>x!==col&&x.classList.remove("over"));col.classList.add("over")});
