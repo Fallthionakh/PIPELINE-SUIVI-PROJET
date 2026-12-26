@@ -642,6 +642,33 @@ button.fdoc-n:hover{text-decoration:underline}
 @media (max-width:560px){.ac-form{grid-template-columns:1fr 1fr}.ac-row{grid-template-columns:minmax(0,1fr) auto;}.ac-grip{display:none}.ac-btns,.ac-row .doc-cf{grid-column:1/-1;justify-content:flex-end}}
 .ac-pipe{background:var(--surface-2)}
 .ac-src{font-weight:600;color:var(--accent)}
+/* ===== Accordéons ===== */
+.tcard .tog{width:22px;height:22px;margin-left:auto}
+.tcard.open .tog{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tcard.open .tog svg{transform:rotate(45deg)}
+.tc-top .tc-t{flex:1;min-width:0}
+.tc-mini{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--ink-3)}
+.tc-body{display:none;flex-direction:column;gap:4px}
+.tcard.open .tc-body{display:flex}
+.tcard.open .tc-mini{display:none}
+.col-head{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;cursor:pointer;border-radius:8px}
+.col-head:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.col-head .n{margin-left:auto}
+.col-chev{flex:0 0 auto;color:var(--ink-3);transition:transform .15s}
+.col.shut .col-chev,.acts.shut .col-chev{transform:rotate(-90deg)}
+.col.shut>:not(.col-head){display:none}
+.col.shut{align-self:start;padding-bottom:6px;min-height:0!important;height:auto!important}
+.col.shut .col-head{min-height:34px}
+.sec-t{all:unset;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.sec-t h3{margin:0}
+.n-badge{font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px}
+.acts.shut .docs-sub,.acts.shut .ac-form,.acts.shut .ac-list{display:none}
+@media (max-width:700px){
+  .board{display:flex!important;flex-direction:column;min-width:0!important}
+  .board-scroll{overflow-x:visible}
+  .col{width:100%}
+  .col-head{padding:4px 2px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -906,6 +933,10 @@ function resStats(p){
 
 /* État */
 const openCards=new Set();
+/* Colonnes de statut repliées par défaut : on clique sur un statut pour voir sa liste */
+const colsOuvertes=new Set();try{JSON.parse(localStorage.getItem("pp-cols-open")||"[]").forEach(k=>colsOuvertes.add(k))}catch(e){}
+const colFermee=(k,n)=>!colsOuvertes.has(k);
+const colHead=(k,n)=>{const f=colFermee(k,n);return `<button type="button" class="col-head" data-colt="${k}" data-n="${n}" aria-expanded="${!f}" title="${f?"Afficher":"Replier"} la colonne">${pill(k)}<span class="n">${n}</span><svg class="col-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`};
 try{(JSON.parse(localStorage.getItem("pp-open")||"[]")).forEach(id=>openCards.add(id))}catch(e){}
 const saveOpen=()=>{try{localStorage.setItem("pp-open",JSON.stringify([...openCards]))}catch(e){}};
 const SB_URL="https://hglxyyqaouzjitaynfjq.supabase.co",SB_KEY="sb_publishable_3iTH5E7Kfi5NcpwVPIqroA_eJg8IOst";
@@ -1087,37 +1118,44 @@ function boardTachesHTML(p,acts){
     if(ts.length)ts.forEach(t=>items.push({a,t,e:eff(t)}));
     else items.push({a,t:null,e:effAct(a)});
   });
-  const cols=STATUTS.map(s=>items.some(x=>x.e.s===s.k)?"minmax(190px,1.4fr)":"minmax(105px,.6fr)").join(" ");
+  const nb=k=>items.filter(x=>x.e.s===k).length;
+  const cols=STATUTS.map(s=>colFermee(s.k,nb(s.k))?"minmax(132px,.5fr)":"minmax(190px,1.4fr)").join(" ");
   const carte=({a,t,e})=>{
     const o=t||a,r=repere(o,e),du=dureeJ(o.dateDebut,o.dateFin),key=esc(a.id)+"|"+(t?esc(t.id):"");
     const ress=t?(t.conso||[]):totalAlloc(a),pool=poolOf(p);
     const res=ress.map(c=>{const x=pool.find(r=>r.id===c.resId);return x?`${esc(x.libelle)} ${nf(c.qte)}${x.unite?" "+esc(x.unite):""}`:""}).filter(Boolean);
     const nd=t?docsLies(a.id,t.id).length:docsLies(a.id,null).length;
     const parts=(o.participants||[]).length;
-    return `<div class="tcard ts-${e.s}" draggable="${canWrite}" data-tk="${key}" style="--ac:${couleur[a.id]}">
+    const op=openCards.has("t:"+a.id+"|"+(t?t.id:""));
+    return `<div class="tcard ts-${e.s}${op?" open":""}" draggable="${canWrite}" data-tk="${key}" style="--ac:${couleur[a.id]}">
       <div class="tc-top">${t?`<input type="checkbox" data-tdone="${key}" ${t.statut==="effectue"?"checked":""} ${canWrite?"":"disabled"} aria-label="Marquer « ${esc(t.titre)} » comme effectuée">`:""}
-        <button type="button" class="tc-t" data-tkopen="${key}">${esc(t?t.titre:a.titre)}</button></div>
-      <div class="tc-act" title="Activité">${t?"↳ "+esc(a.titre):`<span class="tc-solo">Activité sans tâche</span>`}</div>
+        <button type="button" class="tc-t" data-tkopen="${key}">${esc(cleanT(t?t.titre:a.titre))}</button>
+        <button class="tog" type="button" data-ttog="${key}" aria-expanded="${op}" aria-label="${op?"Masquer":"Afficher"} le détail"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="tc-mini"><span class="tc-rep r-${r.k}">${esc(r.t)}</span>${o.responsable?`<span>${esc(o.responsable)}</span>`:""}${o.dateFin?`<span class="mono">→ ${fd(o.dateFin)}</span>`:""}</div>
+      <div class="tc-body">
+      <div class="tc-act" title="Activité">${t?"↳ "+esc(cleanT(a.titre)):`<span class="tc-solo">Activité sans tâche</span>`}</div>
       ${o.responsable||parts?`<div class="tc-row">${esc(o.responsable||"")}${parts?` <span class="muted">+${parts}</span>`:""}</div>`:""}
       <div class="tc-row mono">${fd(o.dateDebut)} → ${fd(o.dateFin)}${du>0?` · ${du} j`:""}</div>
       ${o.echeance?`<div class="tc-row tc-ech${o.echeance<todayISO&&e.s!=="effectue"?" late":""}">Échéance <b class="mono">${fd(o.echeance)}</b></div>`:""}
       <div class="tc-foot"><span class="tc-rep r-${r.k}">${esc(r.t)}${e.auto?` <i title="Statut calculé à partir des dates">auto</i>`:""}</span>${nd?`<span class="tc-ic" title="${nd} document${nd>1?"s":""}">📎 ${nd}</span>`:""}</div>
       ${res.length?`<div class="tc-res">${res.join(" · ")}</div>`:""}
+      </div>
     </div>`;
   };
   return `<div class="board-scroll"><div class="board" style="grid-template-columns:${cols}">${STATUTS.map(s=>{
     const its=items.filter(x=>x.e.s===s.k).sort((x,y)=>((x.t||x.a).dateFin||"9999").localeCompare((y.t||y.a).dateFin||"9999"));
-    return `<div class="col" data-col="${s.k}"><div class="col-head">${pill(s.k)}<span class="n">${its.length}</span></div>
+    return `<div class="col${colFermee(s.k,its.length)?" shut":""}" data-col="${s.k}">${colHead(s.k,its.length)}
       ${its.length?its.map(carte).join(""):`<div class="col-empty">${canWrite&&s.k!=="en_retard"?"Glissez une tâche ici":s.k==="en_retard"?"Aucun retard":"—"}</div>`}</div>`}).join("")}</div></div>`;
 }
 function boardHTML(p,acts){
-  const cols=STATUTS.map(s=>acts.some(a=>effAct(a).s===s.k)?"minmax(190px,1.4fr)":"minmax(120px,.75fr)").join(" ");
+  const nb=k=>acts.filter(a=>effAct(a).s===k).length;
+  const cols=STATUTS.map(s=>colFermee(s.k,nb(s.k))?"minmax(132px,.5fr)":"minmax(190px,1.4fr)").join(" ");
   return `<div class="board-scroll"><div class="board" style="grid-template-columns:${cols}">${STATUTS.map(s=>{
     const items=sortActs(acts.filter(a=>effAct(a).s===s.k));
-    return `<div class="col" data-col="${s.k}"><div class="col-head">${pill(s.k)}<span class="n">${items.length}</span></div>
+    return `<div class="col${colFermee(s.k,items.length)?" shut":""}" data-col="${s.k}">${colHead(s.k,items.length)}
       ${items.length?items.map(a=>{const e=effAct(a),op=openCards.has(a.id);return `<div class="card${op?" open":""}" draggable="${canWrite}" data-a="${esc(a.id)}">
         <div class="card-top">
-          <h4>${esc(a.titre)}</h4>
+          <h4>${esc(cleanT(a.titre))}</h4>
           <button class="tog" type="button" data-tog="${esc(a.id)}" aria-expanded="${op}" aria-controls="cb-${esc(a.id)}" aria-label="${op?"Masquer":"Afficher"} le détail"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
         <div class="card-mini">${esc(a.responsable||"Sans responsable")}<span class="mono">· ${fd(a.dateFin)}</span>${tasksOf(a).length?`<span class="mono">· ${tasksOf(a).filter(t=>t.statut==="effectue").length}/${tasksOf(a).length} tâches</span>`:""}${e.auto?`<span class="dot-late" title="Date de fin dépassée"></span>`:""}</div>
@@ -1862,7 +1900,9 @@ function renderActions(){
   el.hidden=false;
   const list=actionsDe(p.id),pipe=pipeAFaire(p.id),all=[...list,...pipe];
   const late=all.filter(x=>(x.echeance||x.date_fin)&&(x.echeance||x.date_fin)<todayISO).length;
-  el.innerHTML=`<div class="jal-head"><div><h3>Actions à faire</h3><span class="docs-sub">${all.length?`${all.length} action${all.length>1?"s":""} à démarrer${pipe.length?` (dont ${pipe.length} du pipeline)`:""}${late?` · <b class="late-t">${late} échéance${late>1?"s":""} dépassée${late>1?"s":""}</b>`:""} · glissez une action dans le pipeline (colonne « En cours ») ou utilisez « Démarrer »`:"Notez ici les actions à mener ; démarrez-les quand elles commencent : elles rejoignent le pipeline comme tâches."}</span></div></div>
+  const ferme=(()=>{try{return localStorage.getItem("pp-acts-shut")==="1"}catch(_){return false}})();
+  el.classList.toggle("shut",ferme);
+  el.innerHTML=`<div class="jal-head"><div><button type="button" class="sec-t" data-acfold aria-expanded="${!ferme}"><h3>Actions à faire</h3>${all.length?`<span class="n-badge">${all.length}</span>`:""}<svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="docs-sub">${all.length?`${all.length} action${all.length>1?"s":""} à démarrer${pipe.length?` (dont ${pipe.length} du pipeline)`:""}${late?` · <b class="late-t">${late} échéance${late>1?"s":""} dépassée${late>1?"s":""}</b>`:""} · glissez une action dans le pipeline (colonne « En cours ») ou utilisez « Démarrer »`:"Notez ici les actions à mener ; démarrez-les quand elles commencent : elles rejoignent le pipeline comme tâches."}</span></div></div>
     ${canWrite?actRowForm(null,""):""}
     <div class="ac-list">${list.map(x=>actEdit===x.id?actRowForm(x,x.id):`<div class="ac-row" draggable="${canWrite}" data-acid="${esc(x.id)}">
       <span class="ac-grip" aria-hidden="true">⋮⋮</span>
@@ -1945,6 +1985,7 @@ $("#actions").addEventListener("click",async e=>{
   const dq=e.target.closest("[data-acdelq]");if(dq){actDelQ=dq.dataset.acdelq;return renderActions()}
   if(e.target.closest("[data-acdelno]")){actDelQ=null;return renderActions()}
   const dok=e.target.closest("[data-acdelok]");if(dok){const {error}=await sb.from("pp_actions").delete().eq("id",dok.dataset.acdelok);if(error)return toast(failMsg(error));actions=actions.filter(y=>y.id!==dok.dataset.acdelok);actDelQ=null;renderActions();return toast("Action supprimée")}
+  if(e.target.closest("[data-acfold]")){const f=!$("#actions").classList.contains("shut");try{localStorage.setItem("pp-acts-shut",f?"1":"0")}catch(_){}return renderActions()}
   const pk=e.target.closest("[data-pkstart]");if(pk){await setTaskStatus(pk.dataset.pkstart,"en_cours");return}
   const pe=e.target.closest("[data-pkedit]");if(pe){const[aid,tid]=pe.dataset.pkedit.split("|");if(tid)return openTask(aid,tid);return openAct(activites.find(x=>x.id===aid))}
   const st=e.target.closest("[data-acstart]");if(st)return demarrerAction(st.dataset.acstart,"en_cours");
@@ -2380,6 +2421,14 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#m-new"))return openComptes(selId);
   if(e.target.closest("#m-add-ok")){const v=$("#m-add-sel").value;if(!v)return $("#m-add-sel").focus();ajouterMembre(selId,v).then(()=>toast(nomDe(v)+" ajouté(e) au projet")).catch(er=>toast(failMsg(er)));return}
   const md=e.target.closest("[data-mdel]");if(md){const u=md.dataset.mdel;retirerMembre(selId,u).then(()=>toast(nomDe(u)+" retiré(e) du projet")).catch(er=>toast(failMsg(er)));return}
+  const tt=e.target.closest("[data-ttog]");
+  if(tt){const k="t:"+tt.dataset.ttog,card=tt.closest(".tcard"),op=!openCards.has(k);op?openCards.add(k):openCards.delete(k);saveOpen();card.classList.toggle("open",op);tt.setAttribute("aria-expanded",op);tt.setAttribute("aria-label",(op?"Masquer":"Afficher")+" le détail");return}
+  const ct=e.target.closest("[data-colt]");
+  if(ct){
+    const k=ct.dataset.colt;colsOuvertes.has(k)?colsOuvertes.delete(k):colsOuvertes.add(k);
+    try{localStorage.setItem("pp-cols-open",JSON.stringify([...colsOuvertes]))}catch(_){}
+    return renderDetail();
+  }
   const tg=e.target.closest("[data-tog]")||(e.target.closest(".card-top h4")&&e.target.closest(".card")?.querySelector("[data-tog]"));
   if(tg){
     const id=tg.dataset.tog,card=tg.closest(".card"),op=!openCards.has(id);
