@@ -252,14 +252,6 @@ textarea.field{resize:vertical;min-height:70px}
 .section{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px;min-width:0}
 .section-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .section-head h3{font-size:16px;font-weight:700}
-.rs-scroll{overflow-x:auto}
-.rs{min-width:640px;font-size:14px}
-.rs td,.rs th{padding:7px 10px}
-.rs .num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.rs .meter{display:flex;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;min-width:90px}
-.rs .meter i{display:block;height:100%}
-.rs .meter .m-use{background:var(--accent)}
-.rs .meter .m-alloc{background:color-mix(in srgb,var(--accent) 35%,transparent)}
 .over{color:var(--s-late);font-weight:700}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--ink-3);flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
@@ -543,13 +535,61 @@ dialog::backdrop{background:rgba(10,15,12,.45)}
 .msg-actions{display:flex;align-items:center;gap:8px}
 .msg-actions .err{flex:1;margin:0}
 .msg-actions .btn.primary{margin-left:auto}
-.rs-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.rs-act{white-space:nowrap;text-align:right;width:1%}
+/* Gestion des ressources */
 .rs-cf{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--s-late);font-weight:600}
-.rs-form td{background:var(--accent-soft)}
-.rs-f{display:grid;grid-template-columns:minmax(180px,2fr) 130px 100px 140px auto auto;gap:6px;align-items:center}
-.rs-f .err{grid-column:1/-1}
-@media (max-width:760px){.rs-f{grid-template-columns:1fr 1fr}.rs-f #rf-lib{grid-column:1/-1}}
+.rz{gap:14px}
+.rz-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.rz-tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.rz-tile span{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.rz-tile b{font-family:var(--f-display);font-size:18px;font-variant-numeric:tabular-nums}
+.rz-tile small{font-size:12px;color:var(--ink-2)}
+.rz-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rz-bar .field{width:auto;padding:6px 10px;font-size:14px}
+.rz-bar #rz-q{flex:1 1 160px;min-width:0}
+.rz-seg i{font-style:normal;font-family:var(--f-mono);font-size:12px;opacity:.75}
+#rz-list{display:flex;flex-direction:column;gap:18px}
+.rz-gh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
+.rz-gh h3{font-size:15px;font-weight:700}
+.rz-hd,.rz-row{display:grid;grid-template-columns:minmax(0,2fr) 168px minmax(90px,.9fr) minmax(120px,1.1fr) minmax(100px,.9fr) 64px;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.rz-hd{font-size:12px;font-weight:600;color:var(--ink-2);padding-block:5px}
+.rz-n{min-width:0;display:flex;flex-direction:column;gap:1px}
+.rz-n b{font-size:14.5px;overflow-wrap:anywhere}
+.rz-row small{font-size:12.5px;color:var(--ink-2);overflow-wrap:anywhere;line-height:1.35}
+.rz-row .rz-note{font-style:italic}
+.rz-v,.rz-al .mono{font-size:13px}
+.rz-al>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.rz .meter{display:flex;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden}
+.rz .meter i{display:block;height:100%}
+.rz .m-use{background:var(--accent)}
+.rz .m-alloc{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.rz-sel{border:1px solid transparent;border-radius:999px;padding:4px 8px;font-size:12.5px;font-weight:600;width:100%;cursor:pointer}
+.rz-sel:hover{border-color:currentColor}
+.rz-sel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rz-sel option{background:var(--surface);color:var(--ink)}
+.rz-act{display:flex;justify-content:flex-end;gap:2px}
+.rz-act .icon-btn{padding:7px}
+.rz-row:has(.rs-cf){grid-template-columns:minmax(0,2fr) 168px minmax(90px,.9fr) minmax(100px,1fr) 170px}
+.rz-row:has(.rs-cf) .rz-v:nth-child(5){display:none}
+.rz-vide{margin:0;padding:8px 4px;color:var(--ink-2);font-size:14px}
+.r-types{display:flex}
+.r-types button{flex:1;padding:9px 6px}
+#r-body label>span:first-child{min-height:1.4em}
+#r-recu-w label{height:100%}
+.r-cout{margin:0;font-weight:600;color:var(--ink)}
+.r-cout:empty{display:none}
+@media (max-width:760px){
+  .rz-seg{display:flex;width:100%;overflow-x:auto}.rz-seg button{flex:1 0 auto;padding:9px 10px}
+  .rz-bar .field{font-size:16px}.rz-bar #rz-s{width:100%}.rz-bar .btn{width:100%;justify-content:center;padding:10px}
+  .rz-tiles{grid-template-columns:1fr 1fr}.rz-tile b{font-size:15.5px}
+  .rz-hd{display:none}
+  #rz-list .rz-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:8px}
+  .rz-act{grid-column:2;grid-row:1;align-self:start}
+  .rz-row .rz-st,.rz-row .rz-al,.rz-row .rz-v{grid-column:1/-1;display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center}
+  .rz-row [data-l]::before{content:attr(data-l);font-family:var(--f-body);font-size:12.5px;color:var(--ink-2)}
+  .rz-sel{font-size:16px;padding:7px 12px}
+  .rz-row:has(.rs-cf) .rz-act{grid-column:1/-1;grid-row:auto}
+  #r-body .field{font-size:16px}
+}
 .doc{grid-template-columns:auto minmax(0,1fr) auto}
 .doc-acts{display:flex;align-items:center;gap:0}
 .doc-del:hover{color:var(--s-late);background:var(--s-late-bg)}
@@ -755,6 +795,13 @@ button.fdoc-n:hover{text-decoration:underline}
     <div class="dlg-foot"><button type="button" class="btn danger" id="dlg-del" hidden>Supprimer</button><div class="right"><button type="button" class="btn" id="dlg-cancel">Annuler</button><button type="submit" class="btn primary" id="dlg-ok">Enregistrer</button></div></div>
   </form>
 </dialog>
+<dialog id="dlg-r" aria-labelledby="r-title">
+  <form id="r-form" novalidate>
+    <div class="dlg-head"><h2 id="r-title"></h2><button type="button" class="icon-btn" id="r-x" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="dlg-body" id="r-body"></div>
+    <div class="dlg-foot"><div class="right"><button type="button" class="btn" id="r-cancel">Annuler</button><button type="submit" class="btn primary" id="r-ok">Ajouter</button></div></div>
+  </form>
+</dialog>
 <dialog id="dlg-c" aria-labelledby="c-title">
   <div class="dlg-head"><h2 id="c-title">Comptes</h2><button type="button" class="icon-btn" id="c-x" aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="c-body">
@@ -894,9 +941,9 @@ const TSTAT=[{k:"a_faire",l:"À faire"},{k:"en_cours",l:"En cours"},{k:"effectue
 const parseNum=s=>{if(typeof s==="number")return s;const m=String(s??"").replace(/[\s  ]/g,"").replace(",",".").match(/-?\d+(\.\d+)?/);return m?Number(m[0]):0};
 const nf=n=>Number(n||0).toLocaleString("fr-FR",{maximumFractionDigits:2});
 function poolOf(p){
-  return (p?.ressources||[]).map((r,i)=>({
+  return (p?.ressources||[]).map(({quantite,...r},i)=>({...r,
     id:r.id||("r"+i),type:r.type||"Autre",libelle:r.libelle||"",
-    qte:typeof r.quantite==="number"?r.quantite:parseNum(r.qte),
+    qte:typeof quantite==="number"?quantite:parseNum(r.qte),
     unite:r.unite!=null?r.unite:String(r.qte||"").replace(/[\d\s.,  ]/g,"").trim()}));
 }
 const tasksOf=a=>Array.isArray(a?.taches)?a.taches:[];
@@ -1001,44 +1048,190 @@ function renderList(){
     </button>`}).join("");
 }
 
-let resEdit=null,resNew=false,resDelQ=null;
-function resForm(r,id){
-  return `<tr class="rs-form"><td colspan="8"><div class="rs-f">
-    <input class="field" id="rf-lib" placeholder="Ressource (ex. : Infirmiers, véhicule, budget formation)" value="${esc(r?.libelle||"")}" aria-label="Ressource">
-    <select class="field" id="rf-type" aria-label="Type">${RTYPES.map(t=>`<option${(r?.type||"Humaine")===t?" selected":""}>${t}</option>`).join("")}</select>
-    <input class="field" id="rf-qte" type="number" min="0" step="any" placeholder="Stock" value="${r?esc(r.qte):""}" aria-label="Quantité en stock">
-    <input class="field" id="rf-unit" placeholder="Unité (pers., FCFA…)" value="${esc(r?.unite||"")}" aria-label="Unité">
-    <button class="btn sm primary" type="button" data-rfok="${esc(id||"")}">${r?"Enregistrer":"Ajouter"}</button><button class="btn sm ghost" type="button" data-rfno>Annuler</button>
-    <span class="err" id="rf-err" hidden></span></div></td></tr>`;
+/* ===== Gestion des ressources : matérielles, humaines, financières ===== */
+const RG=[
+  {k:"mat",type:"Matérielle",l:"Ressources matérielles",c:"Matériel",ex:"équipements, véhicules, locaux, consommables",
+   st:[["a_acquerir","À acquérir","a_faire"],["commande","Commandé","en_cours"],["disponible","Disponible","effectue"],["en_service","En service","en_cours"],["en_panne","En panne / maintenance","en_retard"],["retire","Retiré","annule"]]},
+  {k:"hum",type:"Humaine",l:"Ressources humaines",c:"Humaines",ex:"personnel, prestataires, vacataires, bénévoles",
+   st:[["a_recruter","À recruter","a_faire"],["pressenti","Pressenti","suspendu"],["disponible","Disponible","effectue"],["mobilise","Mobilisé","en_cours"],["absent","Absent / en congé","en_retard"],["termine","Mission terminée","annule"]]},
+  {k:"fin",type:"Financière",l:"Ressources financières",c:"Financières",ex:"fonds propres, subventions, prêts, dons",
+   st:[["prevu","Prévu","a_faire"],["demande","Demandé","suspendu"],["accorde","Accordé","en_cours"],["partiel","Reçu en partie","en_cours"],["recu","Reçu","effectue"],["refuse","Refusé","annule"]]},
+  {k:"aut",type:"Autre",l:"Autres ressources",c:"Autres",ex:"",
+   st:[["a_acquerir","À prévoir","a_faire"],["disponible","Disponible","effectue"],["retire","Retiré","annule"]]}];
+const rgDe=r=>RG.find(g=>g.type===(r.type==="Logistique"?"Matérielle":r.type))||RG[3];
+const stRes=r=>rgDe(r).st.find(s=>s[0]===r.statut)||null;
+/* Statuts où la ressource est encore attendue : la date prévue dépassée devient une alerte */
+const ATTENDU=new Set(["a_acquerir","commande","a_recruter","pressenti","prevu","demande","accorde","partiel"]);
+const INDISPO=new Set(["en_panne","retire","absent","termine","refuse"]);
+const enRetardRes=r=>!!r.dateDispo&&r.dateDispo<todayISO&&ATTENDU.has(r.statut);
+const libRes=r=>r.libelle+(INDISPO.has(r.statut)&&stRes(r)?" ("+stRes(r)[1].toLowerCase()+")":"");
+const enFCFA=r=>!r.unite||/^(f\.?\s*)?cfa$|^xof$/i.test(r.unite.trim());
+const recuDe=r=>r.statut==="recu"?r.qte:r.statut==="partiel"?Math.min(Number(r.recu)||0,r.qte):0;
+/* Matériel : quantité × coût unitaire. Humain : personnes × coût mensuel × nombre de mois */
+const coutDe=r=>rgDe(r).k==="fin"?0:(Number(r.cout)||0)*r.qte*(rgDe(r).k==="hum"?(Number(r.mois)||1):1);
+/* Forme enregistrée : on garde tous les champs de la ressource */
+const versStock=r=>{const {qte,alloue,consomme,reste,...x}=r;return{...x,quantite:qte}};
+/* Relit la liste sur le serveur avant d'écrire, pour ne pas effacer l'ajout d'un collègue */
+async function majRessources(pid,fn){
+  const lu=await sb.from("pp_projets").select("*").eq("id",pid).single();
+  if(lu.error)throw lu.error;
+  const ressources=fn(poolOf(FROM.projets(lu.data))).map(versStock);
+  const {data,error}=await sb.from("pp_projets").update({ressources}).eq("id",pid).select().single();
+  if(error)throw error;
+  putLocal("projets",FROM.projets(data));
+}
+let rzG="",rzQ="",rzS="",rzDel=null;
+function rzTotaux(p){
+  const l=poolOf(p),fin=l.filter(r=>rgDe(r).k==="fin"&&enFCFA(r)&&r.statut!=="refuse"),som=(a,f)=>a.reduce((s,r)=>s+f(r),0);
+  return{budget:p.budget===""||p.budget==null?null:Number(p.budget),cout:som(l,coutDe),
+    obtenu:som(fin.filter(r=>["accorde","partiel","recu"].includes(r.statut)),r=>r.qte),recu:som(fin,recuDe)};
+}
+function affectations(p,id){
+  const out=[];
+  actsOf(p.id).forEach(a=>{
+    const d=directIn(a,id);if(d)out.push({t:a.titre,q:d});
+    tasksOf(a).forEach(t=>{const q=(t.conso||[]).filter(c=>c.resId===id).reduce((s,c)=>s+(Number(c.qte)||0),0);if(q)out.push({t:t.titre,q})});
+  });
+  return out;
 }
 function resSection(p){
-  const st=resStats(p);
-  const head=`<div class="section-head"><h3>Suivi des ressources</h3><div class="rs-tools">${st.length?`<div class="legend"><span><i style="background:var(--accent)"></i>Utilisée (activités et tâches effectuées)</span><span><i style="background:color-mix(in srgb,var(--accent) 35%,transparent)"></i>Engagée</span></div>`:""}${canWrite&&!resNew?`<button class="btn sm primary" type="button" id="res-new">+ Ajouter une ressource</button>`:""}</div></div>`;
-  const rows=st.map(r=>{
-    if(resEdit===r.id)return resForm(r,r.id);
-    const tot=Math.max(r.qte,r.alloue)||1,u=r.unite?" "+esc(r.unite):"";
-    return `<tr><td class="t">${esc(r.libelle)}</td><td class="muted">${esc(r.type)}</td><td class="num">${nf(r.qte)}${u}</td><td class="num${r.alloue>r.qte?" over":""}">${nf(r.alloue)}${u}</td><td class="num">${nf(r.consomme)}${u}</td><td class="num${r.reste<0?" over":""}">${r.reste<0?"Dépassé de "+nf(-r.reste):nf(r.reste)}${u}</td>
-      <td><div class="meter" title="${nf(r.consomme)} utilisée · ${nf(r.alloue)} allouée · ${nf(r.qte)} en stock"><i class="m-use" style="width:${100*Math.min(r.consomme,r.alloue)/tot}%"></i><i class="m-alloc" style="width:${100*Math.max(r.alloue-r.consomme,0)/tot}%"></i></div></td>
-      <td class="rs-act">${canWrite?(resDelQ===r.id?`<span class="rs-cf">Supprimer ?<button class="btn sm" type="button" data-rkeep>Non</button><button class="btn sm danger solid" type="button" data-rdelok="${esc(r.id)}">Oui</button></span>`:`<button class="icon-btn" type="button" data-redit="${esc(r.id)}" title="Modifier" aria-label="Modifier ${esc(r.libelle)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="icon-btn" type="button" data-rdelq="${esc(r.id)}" title="Supprimer" aria-label="Supprimer ${esc(r.libelle)}">${XSVG}</button>`):""}</td></tr>`}).join("");
-  if(!st.length&&!resNew)return `<div class="section">${head}<p class="muted" style="margin:0">Aucune ressource dans ce projet. Ajoutez le stock disponible (personnel, matériel, budget, logistique…), puis allouez-le aux activités et aux tâches.</p></div>`;
-  return `<div class="section">${head}<div class="rs-scroll"><table class="rs"><thead><tr><th>Ressource</th><th>Type</th><th class="num">Stock</th><th class="num">Allouée</th><th class="num">dont utilisée</th><th class="num">Reste disponible</th><th>Utilisation</th><th></th></tr></thead><tbody>
-    ${rows}${resNew?resForm(null,""):""}
-  </tbody></table></div></div>`;
+  const l=poolOf(p),t=rzTotaux(p),n=k=>l.filter(r=>rgDe(r).k===k).length;
+  if(rzG&&!RG.some(g=>g.k===rzG))rzG="";
+  const reste=t.budget===null?null:t.budget-t.obtenu;
+  const tuile=(lbl,v,h,cl)=>`<div class="rz-tile"><span>${lbl}</span><b class="${cl||""}">${v}</b><small>${h}</small></div>`;
+  const gs=RG.filter(g=>g.k!=="aut"||n("aut"));
+  return `<div class="section rz">
+    <div class="rz-tiles">
+      ${tuile("Budget du projet",t.budget===null?"Non renseigné":fcfa(t.budget),t.budget===null?"À saisir dans « Modifier le projet »":"Montant prévu")}
+      ${tuile("Financement obtenu",fcfa(t.obtenu),"dont "+fcfa(t.recu)+" reçus")}
+      ${reste===null?"":tuile(reste<0?"Financement au-delà du budget":"Reste à financer",fcfa(Math.abs(reste)),"Budget moins financement obtenu")}
+      ${tuile("Coût estimé",fcfa(t.cout),t.budget!==null&&t.cout>t.budget?"Dépasse le budget de "+fcfa(t.cout-t.budget):"Matériel et personnel",t.budget!==null&&t.cout>t.budget?"over":"")}
+    </div>
+    <div class="rz-bar">
+      <div class="seg rz-seg" role="group" aria-label="Type de ressource"><button type="button" data-rzg="" aria-pressed="${!rzG}">Toutes <i>${l.length}</i></button>${gs.map(g=>`<button type="button" data-rzg="${g.k}" aria-pressed="${rzG===g.k}">${g.c} <i>${n(g.k)}</i></button>`).join("")}</div>
+      <input class="field" id="rz-q" type="search" placeholder="Chercher une ressource" aria-label="Chercher une ressource" value="${esc(rzQ)}">
+      <select class="field" id="rz-s" aria-label="Filtrer par statut">${rzStatOpts()}</select>
+      ${canWrite?`<button class="btn sm primary" type="button" data-rznew="${rzG&&rzG!=="aut"?rzG:"mat"}">+ Ajouter une ressource</button>`:""}
+    </div>
+    <div id="rz-list">${rzListe(p)}</div></div>`;
 }
-async function enregistrerRessource(id){
-  const p=projets.find(x=>x.id===selId);if(!p)return;
-  const err=$("#rf-err"),fail=m=>{err.textContent=m;err.hidden=false};
-  const lib=$("#rf-lib").value.trim(),q=parseNum($("#rf-qte").value);
-  if(!lib){$("#rf-lib").focus();return fail("Indiquez le nom de la ressource.")}
-  if(!($("#rf-qte").value!==""&&q>=0)){$("#rf-qte").focus();return fail("Indiquez la quantité en stock.")}
-  const pool=poolOf(p);
-  if(pool.some(x=>x.id!==id&&norm(x.libelle)===norm(lib)))return fail("« "+lib+" » existe déjà dans ce projet.");
-  if(id){const al=allocatedInProject(p.id,id);if(q<al)return fail(`Déjà ${nf(al)} alloué(s) aux activités : le stock ne peut pas être inférieur.`)}
-  const r={id:id||uid(),type:$("#rf-type").value,libelle:lib,quantite:q,unite:$("#rf-unit").value.trim()};
-  const ress=pool.map(x=>({id:x.id,type:x.type,libelle:x.libelle,quantite:x.qte,unite:x.unite}));
-  const i=ress.findIndex(x=>x.id===r.id);i<0?ress.push(r):ress[i]=r;
-  try{await save("projets",{...p,ressources:ress});resEdit=null;resNew=false;renderDetail();toast(id?"Ressource mise à jour":"Ressource ajoutée")}
-  catch(er){fail(failMsg(er))}
+function rzStatOpts(){
+  const m=new Map();RG.filter(g=>!rzG||g.k===rzG).forEach(g=>g.st.forEach(s=>{if(!m.has(s[1]))m.set(s[1],s[1])}));
+  if(rzS&&rzS!=="?"&&rzS!=="!"&&!m.has(rzS))rzS="";
+  const o=(v,l)=>`<option value="${esc(v)}"${rzS===v?" selected":""}>${esc(l)}</option>`;
+  return o("","Tous statuts")+o("!","En retard")+o("?","À préciser")+[...m.keys()].map(x=>o(x,x)).join("");
+}
+function rzListe(p){
+  const q=norm(rzQ);
+  const vis=resStats(p).filter(r=>{
+    if(rzG&&rgDe(r).k!==rzG)return false;
+    if(rzS==="?"?stRes(r):rzS==="!"?!enRetardRes(r):rzS&&(!stRes(r)||stRes(r)[1]!==rzS))return false;
+    return !q||norm([r.libelle,r.categorie,r.fonction,r.engagement,r.fournisseur,r.lieu,r.source,r.note].join(" ")).includes(q);
+  });
+  const filtre=q||rzS;
+  return RG.filter(g=>rzG?g.k===rzG:(g.k!=="aut"||vis.some(r=>rgDe(r)===g))).map(g=>{
+    const l=vis.filter(r=>rgDe(r)===g);if(filtre&&!l.length&&!rzG)return"";
+    return `<div class="rz-grp"><div class="rz-gh"><h3>${g.l} <span class="pt-n">${l.length}</span></h3>${canWrite&&!rzG&&g.k!=="aut"?`<button class="btn sm ghost" type="button" data-rznew="${g.k}" aria-label="Ajouter : ${g.l}">+ Ajouter</button>`:""}</div>
+      ${l.length?`<div class="rz-hd" aria-hidden="true"><span>Ressource</span><span>Statut</span><span>${g.k==="fin"?"Montant":"Quantité"}</span><span>Affecté aux activités</span><span>${g.k==="fin"?"Reçu":"Coût estimé"}</span><span></span></div>`+l.map(r=>rzLigne(p,r,g)).join(""):`<p class="rz-vide">${filtre?"Aucune ressource ne correspond à ce filtre.":`Rien d'enregistré pour l'instant${g.ex?" ("+g.ex+")":""}.`}</p>`}</div>`}).join("")||`<p class="rz-vide">Aucune ressource ne correspond à ce filtre.</p>`;
+}
+function rzLigne(p,r,g){
+  const s=stRes(r),u=g.k==="fin"&&enFCFA(r)?" FCFA":r.unite?" "+esc(r.unite):"",af=affectations(p,r.id),c=coutDe(r),tot=Math.max(r.qte,r.alloue)||1;
+  const infos=[r.categorie,r.fonction,r.engagement,r.source,r.fournisseur,r.lieu,r.tel].filter(Boolean).map(esc);
+  if(r.dateDispo)infos.push(enRetardRes(r)?`<span class="over">Attendu depuis le ${fd(r.dateDispo)}</span>`:(ATTENDU.has(r.statut)?"Prévu le ":"Depuis le ")+fd(r.dateDispo));
+  if(r.dateFinDispo)infos.push("Jusqu'au "+fd(r.dateFinDispo));
+  return `<div class="rz-row"><div class="rz-n"><b>${esc(r.libelle)}</b>${infos.length?`<small>${infos.join(" · ")}</small>`:""}${r.note?`<small class="rz-note">${esc(r.note)}</small>`:""}</div>
+    <div class="rz-st" data-l="Statut">${canWrite?`<select class="rz-sel st-${s?s[2]:"a_faire"}" data-rzst="${esc(r.id)}" aria-label="Statut de ${esc(r.libelle)}">${s?"":`<option value="" selected>À préciser</option>`}${g.st.map(x=>`<option value="${x[0]}"${s===x?" selected":""}>${x[1]}</option>`).join("")}</select>`:`<span class="pill st-${s?s[2]:"a_faire"}">${s?s[1]:"À préciser"}</span>`}</div>
+    <div class="rz-v mono" data-l="${g.k==="fin"?"Montant":"Quantité"}">${nf(r.qte)}${u}</div>
+    <div class="rz-al" data-l="Affecté"><div><span class="mono${r.reste<0?" over":""}">${nf(r.alloue)} / ${nf(r.qte)}</span>
+      <div class="meter" title="${nf(r.consomme)} utilisé · ${nf(r.alloue)} affecté · ${nf(r.qte)} au total"><i class="m-use" style="width:${100*Math.min(r.consomme,r.alloue)/tot}%"></i><i class="m-alloc" style="width:${100*Math.max(r.alloue-r.consomme,0)/tot}%"></i></div>
+      ${af.length?`<small title="${esc(af.map(x=>x.t+" ("+nf(x.q)+")").join(", "))}">${esc(af[0].t)}${af.length>1?" et "+(af.length-1)+" autre"+(af.length>2?"s":""):""}</small>`:""}</div></div>
+    <div class="rz-v mono" data-l="${g.k==="fin"?"Reçu":"Coût estimé"}">${g.k==="fin"?(enFCFA(r)?fcfa(recuDe(r)):"—"):(c?fcfa(c):"—")}</div>
+    <div class="rz-act">${canWrite?(rzDel===r.id?`<span class="rs-cf">Supprimer ?<button class="btn sm" type="button" data-rkeep>Non</button><button class="btn sm danger solid" type="button" data-rdelok="${esc(r.id)}">Oui</button></span>`:`<button class="icon-btn" type="button" data-redit="${esc(r.id)}" title="Modifier" aria-label="Modifier ${esc(r.libelle)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="icon-btn" type="button" data-rdelq="${esc(r.id)}" title="Supprimer" aria-label="Supprimer ${esc(r.libelle)}">${XSVG}</button>`):""}</div></div>`;
+}
+function rzRafraichir(){const p=projets.find(x=>x.id===selId),el=$("#rz-list");if(p&&el)el.innerHTML=rzListe(p)}
+
+/* Fenêtre d'ajout et de modification */
+const dlgR=$("#dlg-r");let rF=null; // {id,pid,k,v}
+function ouvrirRes(k,id,statut){
+  const p=projets.find(x=>x.id===selId);if(!p||!canWrite)return;
+  const r=id?poolOf(p).find(x=>x.id===id):null;
+  rF={id:id||null,pid:p.id,k:r?rgDe(r).k:k,v:r?{...r}:{}};
+  if(statut)rF.v.statut=statut;
+  $("#r-title").textContent=r?"Modifier la ressource":"Nouvelle ressource";
+  $("#r-ok").textContent=r?"Enregistrer":"Ajouter";
+  renderResForm();dlgR.showModal();$("#r-libelle").focus();
+}
+function lireResForm(){
+  document.querySelectorAll("#r-body [data-f]").forEach(i=>{rF.v[i.dataset.f]=i.type==="number"?(i.value===""?"":Number(i.value)):i.value.trim()});
+}
+function renderResForm(){
+  const {k,v}=rF,g=RG.find(x=>x.k===k);
+  const inp=(f,l,o={})=>`<label${o.full?' class="full"':""}><span>${l}${o.h?` <span class="hint">${o.h}</span>`:""}</span><input class="field" id="r-${f}" data-f="${f}" type="${o.t||"text"}"${o.t==="number"?` min="0" step="${o.step||"any"}" inputmode="decimal"`:""} value="${esc(v[f]??o.d??"")}" placeholder="${esc(o.p||"")}"${o.list?` list="r-dl-${f}"`:""}>${o.list?`<datalist id="r-dl-${f}">${o.list.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`:""}</label>`;
+  const stat=`<label><span>Statut</span><select class="field" id="r-statut" data-f="statut">${v.statut&&g.st.some(s=>s[0]===v.statut)||!rF.id?"":`<option value="">À préciser</option>`}${g.st.map(s=>`<option value="${s[0]}"${v.statut===s[0]?" selected":""}>${s[1]}</option>`).join("")}</select></label>`;
+  let h="";
+  if(k==="hum")h=inp("libelle","Nom ou poste *",{full:1,p:"Ex. : Awa Diop, ou Infirmiers",list:nomsDispo()})+inp("fonction","Fonction",{p:"Ex. : Infirmier, maçon, comptable"})+stat
+    +inp("qte","Nombre *",{t:"number",d:1})+inp("unite","Unité",{d:"pers.",p:"pers., jours…"})
+    +`<label><span>Engagement</span><select class="field" data-f="engagement"><option value="">Non précisé</option>${["Temps plein","Temps partiel","Vacation","Prestataire","Bénévole"].map(x=>`<option${v.engagement===x?" selected":""}>${x}</option>`).join("")}</select></label>`+inp("tel","Téléphone",{t:"tel"})
+    +inp("cout","Coût mensuel (FCFA)",{t:"number",h:"par personne"})+inp("mois","Nombre de mois",{t:"number",p:"1"})
+    +inp("dateDispo","Disponible à partir du",{t:"date"})+inp("dateFinDispo","Jusqu'au",{t:"date"});
+  else if(k==="fin")h=inp("libelle","Financement *",{full:1,p:"Ex. : Apport des associés, prêt bancaire"})+inp("source","Source",{p:"Qui finance ?",list:["Fonds propres","État","Collectivité territoriale","Banque","Bailleur de fonds","Partenaire","Don"]})+stat
+    +inp("qte",`Montant (${enFCFA(v)?"FCFA":esc(v.unite)}) *`,{t:"number"})+`<div id="r-recu-w"${v.statut==="partiel"?"":" hidden"}>${inp("recu","Montant déjà reçu",{t:"number"})}</div>`
+    +inp("dateDispo","Versement prévu le",{t:"date"});
+  else h=inp("libelle","Matériel *",{full:1,p:"Ex. : Échographe, véhicule, ordinateurs"})+inp("categorie","Catégorie",{p:"Choisir ou écrire",list:["Équipement médical","Informatique","Mobilier","Véhicule et logistique","Locaux","Consommables"]})+stat
+    +inp("qte","Quantité *",{t:"number",d:1})+inp("unite","Unité",{p:"pièces, litres…"})
+    +inp("cout","Coût unitaire (FCFA)",{t:"number"})+inp("dateDispo","Disponible à partir du",{t:"date"})
+    +inp("fournisseur","Fournisseur")+inp("lieu","Emplacement");
+  const types=RG.filter(x=>x.k!=="aut"||k==="aut");
+  $("#r-body").innerHTML=`<div class="full seg r-types" role="group" aria-label="Type de ressource">${types.map(x=>`<button type="button" data-rk="${x.k}" aria-pressed="${x.k===k}">${x.c}</button>`).join("")}</div>
+    ${h}<label class="full"><span>Note</span><textarea class="field" data-f="note" rows="2">${esc(v.note||"")}</textarea></label>
+    <p class="full hint r-cout" id="r-total"></p><div class="err" id="r-err" role="alert" hidden></div>`;
+  majCoutForm();
+}
+function majCoutForm(){
+  const g=RG.find(x=>x.k===rF.k),c=coutDe({...rF.v,type:g.type,qte:Number(rF.v.qte===undefined?1:rF.v.qte)||0});
+  $("#r-total").textContent=c?"Coût estimé : "+fcfa(c):"";
+}
+$("#r-body").addEventListener("input",()=>{lireResForm();majCoutForm();const w=$("#r-recu-w");if(w)w.hidden=rF.v.statut!=="partiel"});
+$("#r-body").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rk]");if(!b||b.dataset.rk===rF.k)return;
+  lireResForm();rF.k=b.dataset.rk;delete rF.v.statut;delete rF.v.unite;if(!rF.id)delete rF.v.qte;renderResForm();$("#r-libelle").focus();
+});
+$("#r-x").onclick=$("#r-cancel").onclick=()=>dlgR.close();
+const CHAMPS={mat:["categorie","cout","dateDispo","fournisseur","lieu"],hum:["fonction","engagement","tel","cout","mois","dateDispo","dateFinDispo"],fin:["source","recu","dateDispo"]};
+CHAMPS.aut=CHAMPS.mat;
+$("#r-form").addEventListener("submit",async e=>{
+  e.preventDefault();lireResForm();
+  const {id,pid,k,v}=rF,g=RG.find(x=>x.k===k),err=$("#r-err");
+  const fail=(m,f)=>{err.textContent=m;err.hidden=false;if(f)$("#r-"+f).focus()};
+  if(!v.libelle)return fail("Indiquez le nom de la ressource.","libelle");
+  if(!(v.qte>0))return fail(k==="fin"?"Indiquez le montant.":"Indiquez la quantité.","qte");
+  if(k==="fin"&&v.statut==="partiel"&&!(v.recu>0&&v.recu<=v.qte))return fail("Le montant déjà reçu doit être compris entre 1 et le montant total.","recu");
+  if(k==="hum"&&v.dateDispo&&v.dateFinDispo&&v.dateFinDispo<v.dateDispo)return fail("La date de fin doit être postérieure à la date de début.","dateFinDispo");
+  const al=id?allocatedInProject(pid,id):0;
+  if(v.qte<al)return fail(`Déjà ${nf(al)} affecté(s) aux activités : la quantité ne peut pas être inférieure.`,"qte");
+  const type=v.type&&rgDe(v)===g?v.type:g.type;
+  const r={id:id||uid(),type,libelle:v.libelle,qte:v.qte,unite:k==="fin"?(v.unite||"FCFA"):(v.unite||"")};
+  ["statut","note",...CHAMPS[k]].forEach(f=>{if(v[f]!==""&&v[f]!=null)r[f]=v[f]});
+  if(r.statut!=="partiel")delete r.recu;
+  $("#r-ok").disabled=true;
+  try{
+    await majRessources(pid,l=>{
+      if(l.some(x=>x.id!==r.id&&rgDe(x)===g&&norm(x.libelle)===norm(r.libelle)))throw{message:"« "+r.libelle+" » existe déjà dans ce projet."};
+      const i=l.findIndex(x=>x.id===r.id);return i<0?[...l,r]:l.map(x=>x.id===r.id?r:x)});
+    dlgR.close();if(rzG&&rzG!==k)rzG=k;if(!id){rzQ="";rzS=""}render();toast(id?"Ressource mise à jour":"Ressource ajoutée");
+  }catch(er){fail(failMsg(er))}
+  finally{$("#r-ok").disabled=false}
+});
+async function statutRes(id,st){
+  if(st==="partiel")return rzRafraichir(),ouvrirRes("fin",id,"partiel");
+  try{await majRessources(selId,l=>l.map(x=>x.id===id?{...x,statut:st}:x));render();toast("Statut mis à jour")}
+  catch(er){rzRafraichir();toast(failMsg(er))}
+}
+async function supprimerRes(id){
+  rzDel=null;
+  if(allocatedInProject(selId,id)>0){rzRafraichir();return toast("Cette ressource est affectée à des activités ou des tâches : retirez-la d'abord de celles-ci.")}
+  try{await majRessources(selId,l=>l.filter(x=>x.id!==id));render();toast("Ressource supprimée")}
+  catch(er){rzRafraichir();toast(failMsg(er))}
 }
 function allocChips(p,a){
   const pool=poolOf(p),al=totalAlloc(a);
@@ -1078,6 +1271,7 @@ function renderDetail(){
       <div><div class="lbl">Résultat attendu</div><p>${esc(p.resultat||"—")}</p></div>
       <div class="span2"><div class="lbl">Équipe du projet</div>${teamHTML(p)}</div>
     </div>`;
+  const act=document.activeElement,cur=act&&act.id==="rz-q"?act.selectionStart:null;
   el.innerHTML=`
     <div class="ph">
       <div class="ph-top">
@@ -1100,6 +1294,7 @@ function renderDetail(){
       <div class="seg" role="group" aria-label="Affichage"><button type="button" data-view="taches" aria-pressed="${view==="taches"}">Tâches</button><button type="button" data-view="pipeline" aria-pressed="${view==="pipeline"}">Activités</button><button type="button" data-view="table" aria-pressed="${view==="table"}">Tableau</button></div></div>`:""}
     </div>
     <div class="pane">${pane}</div>`;
+  if(cur!==null&&$("#rz-q")){$("#rz-q").focus();$("#rz-q").setSelectionRange(cur,cur)}
 }
 
 function statusSelect(a){
@@ -2067,7 +2262,7 @@ function openAct(a){
   dlgMode="act";dlgId=a?a.id:null;npTarget=null;lastTaskRow=null;
   $("#dlg-title").textContent=a?"Modifier l'activité":"Nouvelle activité — "+p.nom;
   $("#dlg-del").hidden=!a;
-  allocCtx={addLabel:"Allouer une ressource",opts:poolOf(p).map(r=>({id:r.id,label:r.libelle,unite:r.unite,dispo:r.qte-allocatedInProject(p.id,r.id,a?.id)}))};
+  allocCtx={addLabel:"Allouer une ressource",opts:poolOf(p).map(r=>({id:r.id,label:libRes(r),unite:r.unite,dispo:r.qte-allocatedInProject(p.id,r.id,a?.id)}))};
   $("#dlg-body").innerHTML=`
     <div class="full step-h"><span class="step-n">1</span>Activité</div>
     <label class="full">Activité à surveiller *<input class="field" id="f-nom" required value="${esc(a?.titre||"")}"></label>
@@ -2211,7 +2406,7 @@ async function addProjectResource(){
   if(!(q>0)){err.textContent="Indiquez la quantité disponible en stock pour « "+lib+" ».";err.hidden=false;$("#np-qte").focus();return}
   if(poolOf(p).some(x=>norm(x.libelle)===norm(lib))){err.textContent="« "+lib+" » existe déjà dans le stock du projet : choisissez-la dans la liste de la tâche.";err.hidden=false;return}
   const r={id:uid(),type:$("#np-type").value,libelle:lib,quantite:q,unite:$("#np-unit").value.trim()};
-  const ress=[...poolOf(p).map(x=>({id:x.id,type:x.type,libelle:x.libelle,quantite:x.qte,unite:x.unite})),r];
+  const ress=[...poolOf(p).map(versStock),r];
   try{
     const obj={...p,ressources:ress};
     if(!local){const i=projets.findIndex(x=>x.id===p.id);projets[i]=obj}
@@ -2237,7 +2432,7 @@ function openTask(actId,taskId){
   dlgMode="task";dlgId=t?t.id:null;dlgActId=a.id;
   $("#dlg-title").textContent=(t?"Modifier la tâche":"Nouvelle tâche")+" — "+a.titre;
   $("#dlg-del").hidden=!t||!canWrite;
-  allocCtx={addLabel:"Allouer une ressource",opts:poolOf(p).map(r=>({id:r.id,label:r.libelle,unite:r.unite,dispo:r.qte-allocatedInProject(p.id,r.id,a.id)-directIn(a,r.id)-consumedIn(a,r.id,t?.id)}))};
+  allocCtx={addLabel:"Allouer une ressource",opts:poolOf(p).map(r=>({id:r.id,label:libRes(r),unite:r.unite,dispo:r.qte-allocatedInProject(p.id,r.id,a.id)-directIn(a,r.id)-consumedIn(a,r.id,t?.id)}))};
   $("#dlg-body").innerHTML=`
     <label class="full">Tâche *<input class="field" id="f-nom" required value="${esc(t?.titre||"")}"></label>
     ${respField(t?.responsable||"")}
@@ -2347,7 +2542,7 @@ $("#dlg-form").addEventListener("submit",async e=>{
   let obj,coll="activites",msg;
   if(dlgMode==="proj"){
     const old=projets.find(x=>x.id===dlgId)||{};
-    const ress=readRes();
+    const avant=new Map(poolOf(old).map(r=>[r.id,versStock(r)])),ress=readRes().map(r=>({...avant.get(r.id),...r}));
     if(dlgId){for(const r of ress){const al=allocatedInProject(dlgId,r.id);if(r.quantite<al)return fail(`${r.libelle} : le stock (${nf(r.quantite)}) est inférieur à ce qui est déjà alloué aux activités et tâches (${nf(al)}). Réduisez d'abord ces allocations.`)}
       const kept=new Set(ress.map(r=>r.id));const gone=poolOf(old).find(r=>!kept.has(r.id)&&allocatedInProject(dlgId,r.id)>0);
       if(gone)return fail(`${gone.libelle} est allouée à des activités ou des tâches : retirez-la d'abord avant de la supprimer du projet.`)}
@@ -2447,23 +2642,22 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#edit-proj"))return openProj(projets.find(x=>x.id===selId));
   if(e.target.closest("#add-act")||e.target.closest("#add-act-2"))return openAct(null);
   const ed=e.target.closest("[data-edit]");if(ed)return openAct(activites.find(x=>x.id===ed.dataset.edit));
-  if(e.target.closest("#res-new")){resNew=true;resEdit=null;renderDetail();$("#rf-lib").focus();return}
-  if(e.target.closest("[data-rfno]")){resNew=false;resEdit=null;renderDetail();return}
-  const rfok=e.target.closest("[data-rfok]");if(rfok){enregistrerRessource(rfok.dataset.rfok||null);return}
-  const red=e.target.closest("[data-redit]");if(red){resEdit=red.dataset.redit;resNew=false;resDelQ=null;renderDetail();$("#rf-lib").focus();return}
-  const rdq=e.target.closest("[data-rdelq]");if(rdq){resDelQ=rdq.dataset.rdelq;renderDetail();return}
-  if(e.target.closest("[data-rkeep]")){resDelQ=null;renderDetail();return}
-  const rdo=e.target.closest("[data-rdelok]");if(rdo){const p=projets.find(x=>x.id===selId),id=rdo.dataset.rdelok;resDelQ=null;
-    if(allocatedInProject(p.id,id)>0){renderDetail();return toast("Cette ressource est allouée à des activités ou des tâches : retirez-la d'abord de celles-ci.")}
-    save("projets",{...p,ressources:poolOf(p).filter(x=>x.id!==id).map(x=>({id:x.id,type:x.type,libelle:x.libelle,quantite:x.qte,unite:x.unite}))}).then(()=>{renderDetail();toast("Ressource supprimée")}).catch(er=>toast(failMsg(er)));return}
+  const rzb=e.target.closest("[data-rzg]");if(rzb){rzG=rzb.dataset.rzg;rzDel=null;renderDetail();return}
+  const rzn=e.target.closest("[data-rznew]");if(rzn)return ouvrirRes(rzn.dataset.rznew,null);
+  const red=e.target.closest("[data-redit]");if(red)return ouvrirRes("",red.dataset.redit);
+  const rdq=e.target.closest("[data-rdelq]");if(rdq){rzDel=rdq.dataset.rdelq;rzRafraichir();return}
+  if(e.target.closest("[data-rkeep]")){rzDel=null;rzRafraichir();return}
+  const rdo=e.target.closest("[data-rdelok]");if(rdo){supprimerRes(rdo.dataset.rdelok);return}
   const dv=e.target.closest("[data-docview]");if(dv){voirDoc(dv.dataset.docview);return}
   const td=e.target.closest("[data-tdocs]");if(td){const [aid,tid]=td.dataset.tdocs.split("|");const l=docsLies(aid,tid);if(l.length===1)voirDoc(l[0].id);else openTask(aid,tid);return}
   const tko=e.target.closest("[data-tkopen]");if(tko){const [aid,tid]=tko.dataset.tkopen.split("|");if(tid)openTask(aid,tid);else openAct(activites.find(x=>x.id===aid));return}
   const pt=e.target.closest("[data-ptab]");if(pt){ptab=pt.dataset.ptab;try{localStorage.setItem("pp-tab",ptab)}catch(_){}renderDetail();return}
   const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;try{localStorage.setItem("pp-view2",view)}catch(_){}renderDetail()}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest&&e.target.closest(".rs-f")){e.preventDefault();const b=document.querySelector("[data-rfok]");if(b)b.click()}});
+document.addEventListener("input",e=>{if(e.target.id==="rz-q"){rzQ=e.target.value;rzRafraichir()}});
 document.addEventListener("change",async e=>{
+  if(e.target.id==="rz-s"){rzS=e.target.value;rzRafraichir();return}
+  const rst=e.target.closest("[data-rzst]");if(rst){statutRes(rst.dataset.rzst,rst.value);return}
   if(e.target.id==="act-filtre"){actFiltre=e.target.value;renderDetail();return}
   const s=e.target.closest("[data-st]");if(s)return setStatus(s.dataset.st,s.value);
   const cb=e.target.closest("[data-tdone]");
