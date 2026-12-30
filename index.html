@@ -763,6 +763,60 @@ button.fdoc-n:hover{text-decoration:underline}
 .bz-bloc.shut>:not(.bz-bh){display:none}
 .bz-bloc.shut .col-chev{transform:rotate(-90deg)}
 .bz-body{align-items:start}
+/* ===== Interface 2026 : surfaces douces, cartes arrondies, pastilles par catégorie ===== */
+:root{
+  --c-all:#334155;--c-all-bg:#eef1f5;
+  --c-mat:#b45309;--c-mat-bg:#fdf0dc;
+  --c-hum:#6d28d9;--c-hum-bg:#efe8fd;
+  --c-fin:#047857;--c-fin-bg:#dcf5ea;
+  --c-aut:#475569;--c-aut-bg:#e9edf2;
+  --r-lg:16px;--r-md:12px;
+  --shadow:0 1px 2px rgba(16,24,20,.04),0 6px 20px -6px rgba(16,24,20,.10);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --c-all:#cbd5e1;--c-all-bg:#26303b;--c-mat:#f4b66a;--c-mat-bg:#3a2a14;--c-hum:#c4b0fb;--c-hum-bg:#2c2346;--c-fin:#6ee0b0;--c-fin-bg:#163428;--c-aut:#b8c2cf;--c-aut-bg:#2a313a}}
+:root[data-theme="dark"]{--c-all:#cbd5e1;--c-all-bg:#26303b;--c-mat:#f4b66a;--c-mat-bg:#3a2a14;--c-hum:#c4b0fb;--c-hum-bg:#2c2346;--c-fin:#6ee0b0;--c-fin-bg:#163428;--c-aut:#b8c2cf;--c-aut-bg:#2a313a}
+.c-all{--c:var(--c-all);--cb:var(--c-all-bg)}.c-mat{--c:var(--c-mat);--cb:var(--c-mat-bg)}.c-hum{--c:var(--c-hum);--cb:var(--c-hum-bg)}.c-fin{--c:var(--c-fin);--cb:var(--c-fin-bg)}.c-aut{--c:var(--c-aut);--cb:var(--c-aut-bg)}
+/* surfaces */
+.panel{border-radius:var(--r-lg);border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow)}
+.kpi-grp,.kpi{border-radius:var(--r-md);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+@media (min-width:901px){header.top{position:sticky;top:0;z-index:20}}
+header.top{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px)}
+.btn{border-radius:10px;transition:transform .12s,box-shadow .12s,background .12s}
+.btn.primary:hover{box-shadow:0 4px 14px -4px color-mix(in srgb,var(--accent) 60%,transparent)}
+.btn:active{transform:translateY(1px)}
+.field{border-radius:10px;transition:border-color .12s,box-shadow .12s}
+.field:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.tcard,.card{border-radius:12px;transition:box-shadow .15s,transform .15s}
+.tcard:hover,.card:hover{transform:translateY(-1px);box-shadow:0 8px 22px -10px rgba(16,24,20,.25)}
+.col{border-radius:14px}
+.sec-t h3{font-size:17px;letter-spacing:-.01em}
+/* pastilles de filtre */
+.chips-f{display:flex;flex-wrap:wrap;gap:6px}
+.chip-f{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);background:var(--cb);color:var(--c);border-radius:999px;padding:6px 12px 6px 10px;font:600 13px/1 var(--f-body);cursor:pointer;transition:background .12s,box-shadow .12s,transform .12s;white-space:nowrap}
+.chip-f i{font-style:normal;font-family:var(--f-mono);font-size:11.5px;background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:999px;padding:2px 7px;min-width:12px;text-align:center}
+.chip-f:hover{transform:translateY(-1px);box-shadow:0 4px 12px -6px var(--c)}
+.chip-f[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c);box-shadow:0 4px 14px -6px var(--c)}
+.chip-f[aria-pressed="true"] i{background:rgba(255,255,255,.25);color:#fff}
+.chip-f:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+@media (max-width:760px){.chips-f{width:100%}.chip-f{padding:9px 14px 9px 12px;font-size:14px;flex:1 1 auto;justify-content:center}}
+/* étiquettes d'icône colorées */
+.cat-tag{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--cb);color:var(--c);flex:0 0 auto;margin-right:8px;vertical-align:middle}
+.rz-gh h3{display:flex;align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:middle}
+/* Besoins : cartes bento colorées */
+.bz-bloc{border-radius:14px;border-color:color-mix(in srgb,var(--line) 70%,transparent);background:var(--surface);transition:box-shadow .15s}
+.bz-bloc:hover{box-shadow:var(--shadow)}
+.bzc-rh{border-top:3px solid var(--c-hum)}.bzc-equipement{border-top:3px solid var(--c-mat)}.bz-fin{border-top:3px solid var(--c-fin)}
+.bz-bh{gap:4px}.bz-bh h4{font-size:15px}
+.bzc-rh .bz-sub{color:var(--c-hum)}.bzc-equipement .bz-sub{color:var(--c-mat)}.bz-fin .bz-bh .bz-sub{color:var(--c-fin)}
+.bz-stack{display:flex;height:10px;border-radius:999px;overflow:hidden;gap:2px;margin:6px 0 2px}
+.bz-stack i{display:block;background:var(--c);min-width:4px}
+.bz .n-badge{background:var(--c-fin-bg);color:var(--c-fin)}
+.bz-form{border-radius:12px}
+.bz-add summary{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;background:var(--accent-soft)}
+@media (max-width:560px){.cat-tag{width:26px;height:26px}.bz-bh .bz-n{display:none}}
+@media (max-width:560px){.bz-l b,.bz-l .mono,.bz-bh .bz-sub{white-space:nowrap;font-size:13px}.bz-l small{display:none}.bz-l{align-items:baseline}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -823,7 +877,7 @@ button.fdoc-n:hover{text-decoration:underline}
       <input type="file" id="doc-file" multiple hidden>
       <input type="file" id="doc-repl" hidden>
     </aside>
-    <div class="maincol"><section class="panel" id="detail"></section><section class="panel acts" id="actions" hidden></section><section class="panel jal" id="jalons" hidden></section><section class="panel bz" id="besoins" hidden></section></div>
+    <div class="maincol"><section class="panel" id="detail"></section><section class="panel bz" id="besoins" hidden></section><section class="panel acts" id="actions" hidden></section><section class="panel jal" id="jalons" hidden></section></div>
   </div>
 </main>
 
@@ -1102,6 +1156,15 @@ function renderList(){
     </button>`}).join("");
 }
 
+const CAT_ICO={
+  all:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  mat:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  hum:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.3.3 4 1.9 4.5 4.6"/>',
+  fin:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/>',
+  aut:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
+  eq:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+};
+const catIco=(k,sz=15)=>`<svg class="cat-ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_ICO[k]||CAT_ICO.aut}</svg>`;
 /* ===== Gestion des ressources : matérielles, humaines, financières ===== */
 const RG=[
   {k:"mat",type:"Matérielle",l:"Ressources matérielles",c:"Matériel",ex:"équipements, véhicules, locaux, consommables",
@@ -1162,7 +1225,7 @@ function resSection(p){
       ${tuile("Coût estimé",fcfa(t.cout),t.budget!==null&&t.cout>t.budget?"Dépasse le budget de "+fcfa(t.cout-t.budget):"Matériel et personnel",t.budget!==null&&t.cout>t.budget?"over":"")}
     </div>
     <div class="rz-bar">
-      <div class="seg rz-seg" role="group" aria-label="Type de ressource"><button type="button" data-rzg="" aria-pressed="${!rzG}">Toutes <i>${l.length}</i></button>${gs.map(g=>`<button type="button" data-rzg="${g.k}" aria-pressed="${rzG===g.k}">${g.c} <i>${n(g.k)}</i></button>`).join("")}</div>
+      <div class="chips-f" role="group" aria-label="Type de ressource"><button type="button" class="chip-f c-all" data-rzg="" aria-pressed="${!rzG}">${catIco("all")}Toutes<i>${l.length}</i></button>${gs.map(g=>`<button type="button" class="chip-f c-${g.k}" data-rzg="${g.k}" aria-pressed="${rzG===g.k}">${catIco(g.k)}${g.c}<i>${n(g.k)}</i></button>`).join("")}</div>
       <input class="field" id="rz-q" type="search" placeholder="Chercher une ressource" aria-label="Chercher une ressource" value="${esc(rzQ)}">
       <select class="field" id="rz-s" aria-label="Filtrer par statut">${rzStatOpts()}</select>
       ${canWrite?`<button class="btn sm primary" type="button" data-rznew="${rzG&&rzG!=="aut"?rzG:"mat"}">+ Ajouter une ressource</button>`:""}
@@ -1185,7 +1248,7 @@ function rzListe(p){
   const filtre=q||rzS;
   return RG.filter(g=>rzG?g.k===rzG:(g.k!=="aut"||vis.some(r=>rgDe(r)===g))).map(g=>{
     const l=vis.filter(r=>rgDe(r)===g);if(filtre&&!l.length&&!rzG)return"";
-    return `<div class="rz-grp"><div class="rz-gh"><h3>${g.l} <span class="pt-n">${l.length}</span></h3>${canWrite&&!rzG&&g.k!=="aut"?`<button class="btn sm ghost" type="button" data-rznew="${g.k}" aria-label="Ajouter : ${g.l}">+ Ajouter</button>`:""}</div>
+    return `<div class="rz-grp"><div class="rz-gh"><h3><span class="cat-tag c-${g.k}">${catIco(g.k,14)}</span>${g.l} <span class="pt-n">${l.length}</span></h3>${canWrite&&!rzG&&g.k!=="aut"?`<button class="btn sm ghost" type="button" data-rznew="${g.k}" aria-label="Ajouter : ${g.l}">+ Ajouter</button>`:""}</div>
       ${l.length?`<div class="rz-hd" aria-hidden="true"><span>Ressource</span><span>Statut</span><span>${g.k==="fin"?"Montant":"Quantité"}</span><span>Affecté aux activités</span><span>${g.k==="fin"?"Reçu":"Coût estimé"}</span><span></span></div>`+l.map(r=>rzLigne(p,r,g)).join(""):`<p class="rz-vide">${filtre?"Aucune ressource ne correspond à ce filtre.":`Rien d'enregistré pour l'instant${g.ex?" ("+g.ex+")":""}.`}</p>`}</div>`}).join("")||`<p class="rz-vide">Aucune ressource ne correspond à ce filtre.</p>`;
 }
 function rzLigne(p,r,g){
@@ -2298,8 +2361,8 @@ function renderBesoins(){
   const budget=p.budget===""||p.budget==null?null:Number(p.budget),ecart=budget===null?null:budget-tot;
   const ferme=!plieOuvert("besoins");
   el.classList.toggle("shut",ferme);
-  const bloc=g=>{const ls=l.filter(b=>b.genre===g),op=plieOuvert("bz-"+g)||bzEdit&&ls.some(b=>b.id===bzEdit);return `<div class="bz-bloc${op?"":" shut"}">
-      <button type="button" class="bz-bh" data-bzbloc="${g}" aria-expanded="${op}"><h4>${BZ[g].l}</h4><span class="bz-n">${ls.length} ligne${ls.length>1?"s":""}</span><span class="mono bz-sub">${fcfa(som(g))}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+  const bloc=g=>{const ls=l.filter(b=>b.genre===g),op=plieOuvert("bz-"+g)||bzEdit&&ls.some(b=>b.id===bzEdit);return `<div class="bz-bloc bzc-${g}${op?"":" shut"}">
+      <button type="button" class="bz-bh" data-bzbloc="${g}" aria-expanded="${op}"><span class="cat-tag c-${g==="rh"?"hum":"mat"}">${catIco(g==="rh"?"hum":"eq",15)}</span><h4>${BZ[g].l}</h4><span class="bz-n">${ls.length} ligne${ls.length>1?"s":""}</span><span class="mono bz-sub">${fcfa(som(g))}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
       ${ls.length?ls.map(b=>bzEdit===b.id?bzForm(g,b,p):bzLigne(b)).join(""):`<p class="bz-vide">${BZ[g].vide}</p>`}
       ${canWrite?`<details class="bz-add"><summary>+ ${BZ[g].ajout}</summary>${bzForm(g,null,p)}</details>`:""}
     </div>`};
@@ -2310,12 +2373,13 @@ function renderBesoins(){
     ${bloc("rh")}
     ${bloc("equipement")}
     <div class="bz-bloc bz-fin${plieOuvert("bz-fin")?"":" shut"}">
-      <button type="button" class="bz-bh" data-bzbloc="fin" aria-expanded="${plieOuvert("bz-fin")}"><h4>Besoin financier</h4><span class="bz-n">calculé automatiquement</span><span class="mono bz-sub${ecart!==null&&ecart<0?" late-t":""}">${fcfa(tot)}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" class="bz-bh" data-bzbloc="fin" aria-expanded="${plieOuvert("bz-fin")}"><span class="cat-tag c-fin">${catIco("fin",15)}</span><h4>Besoin financier</h4><span class="bz-n">calculé automatiquement</span><span class="mono bz-sub${ecart!==null&&ecart<0?" late-t":""}">${fcfa(tot)}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="bz-lines">
-        <div class="bz-l"><span>Ressources humaines <small>(nombre × rémunération × mois)</small></span><b class="mono">${fcfa(tRh)}</b></div>
+        <div class="bz-l"><span><i class="dot c-hum"></i>Ressources humaines <small>(nombre × rémunération × mois)</small></span><b class="mono">${fcfa(tRh)}</b></div>
         ${parCat("rh").map(([k,v])=>`<div class="bz-l bz-l2"><span>${esc(k)}</span><span class="mono">${fcfa(v)}</span></div>`).join("")}
-        <div class="bz-l"><span>Équipements <small>(nombre × coût d'acquisition)</small></span><b class="mono">${fcfa(tEq)}</b></div>
+        <div class="bz-l"><span><i class="dot c-mat"></i>Équipements <small>(nombre × coût d'acquisition)</small></span><b class="mono">${fcfa(tEq)}</b></div>
         ${parCat("equipement").map(([k,v])=>`<div class="bz-l bz-l2"><span>${esc(k)}</span><span class="mono">${fcfa(v)}</span></div>`).join("")}
+        ${tot?`<div class="bz-stack" role="img" aria-label="Répartition : ressources humaines ${Math.round(tRh/tot*100)} %, équipements ${Math.round(tEq/tot*100)} %"><i class="c-hum" style="flex:${tRh}"></i><i class="c-mat" style="flex:${tEq}"></i></div>`:""}
         <div class="bz-l bz-total"><span>Besoin financier total</span><b class="mono">${fcfa(tot)}</b></div>
         ${budget===null?`<div class="bz-l bz-l2"><span>Budget du projet non renseigné (« Modifier le projet »)</span><span></span></div>`:`
         <div class="bz-l"><span>Budget du projet</span><span class="mono">${fcfa(budget)}</span></div>
