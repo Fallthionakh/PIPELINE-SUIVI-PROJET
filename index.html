@@ -817,6 +817,26 @@ header.top{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop
 .bz-add summary{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;background:var(--accent-soft)}
 @media (max-width:560px){.cat-tag{width:26px;height:26px}.bz-bh .bz-n{display:none}}
 @media (max-width:560px){.bz-l b,.bz-l .mono,.bz-bh .bz-sub{white-space:nowrap;font-size:13px}.bz-l small{display:none}.bz-l{align-items:baseline}}
+/* ===== Pastilles par activité ===== */
+.act-chips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 4px}
+.pane .act-chips{padding:12px 14px 2px}
+.ach{--ac:var(--ink-2);display:inline-flex;align-items:center;gap:7px;max-width:260px;border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);background:color-mix(in srgb,var(--ac) 9%,var(--surface));color:color-mix(in srgb,var(--ac) 85%,var(--ink));border-radius:999px;padding:5px 10px 5px 9px;font:600 12.5px/1.2 var(--f-body);cursor:pointer;transition:background .12s,box-shadow .12s,transform .12s}
+.ach:hover{transform:translateY(-1px);box-shadow:0 4px 12px -6px var(--ac)}
+.ach i{font-style:normal;font-family:var(--f-mono);font-size:11px;border-radius:999px;padding:1px 6px;background:color-mix(in srgb,var(--ac) 16%,transparent)}
+.ach-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ach-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 22%,transparent);display:inline-block;margin-right:6px;vertical-align:middle}
+.ach .ach-dot{margin-right:0}
+.ach .ach-dot.ts-en_retard{box-shadow:0 0 0 2px var(--s-late)}
+.ach .ach-dot.ts-effectue{background:transparent;border:2px solid var(--ac);width:7px;height:7px}
+.ach[aria-pressed="true"]{background:var(--ac);color:#fff;border-color:var(--ac);box-shadow:0 4px 14px -6px var(--ac)}
+.ach[aria-pressed="true"] .ach-dot{background:#fff;box-shadow:none}
+.ach[aria-pressed="true"] i{background:rgba(255,255,255,.25);color:#fff}
+.ach-all{--ac:var(--c-all)}
+.ach:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{border-left:4px solid var(--ac,var(--line))}
+.card-top h4{color:color-mix(in srgb,var(--ac,var(--ink)) 70%,var(--ink))}
+.tcard{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 6%,var(--surface)),var(--surface) 40%)}
+@media (max-width:760px){.act-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.act-chips::-webkit-scrollbar{display:none}.act-chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:30px}.ach{flex:0 0 auto;font-size:13.5px;padding:8px 12px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -1381,7 +1401,8 @@ function renderDetail(){
   const tab=["act","res","info"].includes(ptab)?ptab:"act";
   const tabBtn=(k,l,n)=>`<button type="button" class="ptab" role="tab" data-ptab="${k}" aria-selected="${tab===k}">${l}${n!==undefined?`<span class="pt-n">${n}</span>`:""}</button>`;
   let pane="";
-  if(tab==="act")pane=acts.length?(view==="taches"?boardTachesHTML(p,acts):view==="pipeline"?boardHTML(p,acts):tableHTML(p,acts)):`<div class="empty" style="padding:28px 20px"><p>Aucune activité pour ce projet. Ajoutez les activités à surveiller avec leurs ressources, leur période et leurs responsables.</p>${canWrite?`<button class="btn primary sm" type="button" id="add-act-2">+ Ajouter une activité</button>`:""}</div>`;
+  const actsV=actFiltre?acts.filter(a=>a.id===actFiltre):acts;
+  if(tab==="act")pane=acts.length?actChips(p,acts)+(view==="taches"?boardTachesHTML(p,acts):view==="pipeline"?boardHTML(p,actsV):tableHTML(p,actsV)):`<div class="empty" style="padding:28px 20px"><p>Aucune activité pour ce projet. Ajoutez les activités à surveiller avec leurs ressources, leur période et leurs responsables.</p>${canWrite?`<button class="btn primary sm" type="button" id="add-act-2">+ Ajouter une activité</button>`:""}</div>`;
   else if(tab==="res")pane=resSection(p);
   else pane=`<div class="info-grid">
       <div><div class="lbl">Description</div><p>${esc(p.description||"—")}</p></div>
@@ -1407,7 +1428,7 @@ function renderDetail(){
     <div class="ptabs" role="tablist">
       ${tabBtn("act","Activités et tâches",acts.length+toutesTaches(p.id).length)}${tabBtn("res","Ressources",nbRes)}${tabBtn("info","Infos et équipe",team)}
       ${tab==="act"?`<div class="pt-tools">${view==="pipeline"&&acts.length?`<button class="btn sm ghost" type="button" data-all="open">Tout déplier</button><button class="btn sm ghost" type="button" data-all="close">Tout replier</button>`:""}
-      ${view==="taches"&&acts.length>1?`<select class="field act-filtre" id="act-filtre" aria-label="Filtrer par activité"><option value="">Toutes les activités</option>${acts.map(a=>`<option value="${esc(a.id)}"${actFiltre===a.id?" selected":""}>${esc(a.titre)}</option>`).join("")}</select>`:""}
+
       <div class="seg" role="group" aria-label="Affichage"><button type="button" data-view="taches" aria-pressed="${view==="taches"}">Tâches</button><button type="button" data-view="pipeline" aria-pressed="${view==="pipeline"}">Activités</button><button type="button" data-view="table" aria-pressed="${view==="table"}">Tableau</button></div></div>`:""}
     </div>
     <div class="pane">${pane}</div>`;
@@ -1419,10 +1440,21 @@ function statusSelect(a){
 }
 function sortActs(as){return as.slice().sort((a,b)=>(a.dateFin||"9999").localeCompare(b.dateFin||"9999"))}
 
-const ACOL=["#1f6b5c","#1d5fa8","#a15c07","#7a3fb0","#c43e1c","#227a3d","#56605a","#b42318"];
+/* Une couleur par activité, stable dans le projet (ordre de création) */
+const ACOL=["#0f766e","#2563eb","#c2410c","#7c3aed","#be185d","#15803d","#0369a1","#a16207","#4f46e5","#b91c1c","#0e7490","#6d28d9"];
+const couleurAct=a=>{if(!a)return ACOL[0];const l=actsOf(a.projetId),i=l.findIndex(x=>x.id===a.id);return ACOL[(i<0?0:i)%ACOL.length]};
+function actChips(p,acts){
+  if(acts.length<2)return"";
+  if(actFiltre&&!acts.some(a=>a.id===actFiltre))actFiltre="";
+  const nbT=a=>tasksOf(a).length||1;
+  return `<div class="act-chips" role="group" aria-label="Filtrer par activité">
+    <button type="button" class="ach ach-all" data-actf="" aria-pressed="${!actFiltre}">Toutes les activités<i>${acts.length}</i></button>
+    ${acts.map(a=>{const e=effAct(a);return `<button type="button" class="ach" data-actf="${esc(a.id)}" aria-pressed="${actFiltre===a.id}" style="--ac:${couleurAct(a)}" title="${esc(cleanT(a.titre))} — ${SL[e.s]}"><span class="ach-dot ts-${e.s}"></span><span class="ach-t">${esc(cleanT(a.titre))}</span><i>${nbT(a)}</i></button>`}).join("")}
+  </div>`;
+}
 let actFiltre="";
 function boardTachesHTML(p,acts){
-  const couleur=Object.fromEntries(acts.map((a,i)=>[a.id,ACOL[i%ACOL.length]]));
+  const couleur=Object.fromEntries(acts.map(a=>[a.id,couleurAct(a)]));
   const items=[];
   acts.forEach(a=>{
     if(actFiltre&&a.id!==actFiltre)return;
@@ -1465,7 +1497,7 @@ function boardHTML(p,acts){
   return `<div class="board-scroll"><div class="board" style="grid-template-columns:${cols}">${STATUTS.map(s=>{
     const items=sortActs(acts.filter(a=>effAct(a).s===s.k));
     return `<div class="col${colFermee(s.k,items.length)?" shut":""}" data-col="${s.k}">${colHead(s.k,items.length)}
-      ${items.length?items.map(a=>{const e=effAct(a),op=openCards.has(a.id);return `<div class="card${op?" open":""}" draggable="${canWrite}" data-a="${esc(a.id)}">
+      ${items.length?items.map(a=>{const e=effAct(a),op=openCards.has(a.id);return `<div class="card${op?" open":""}" draggable="${canWrite}" data-a="${esc(a.id)}" style="--ac:${couleurAct(a)}">
         <div class="card-top">
           <h4>${esc(cleanT(a.titre))}</h4>
           <button class="tog" type="button" data-tog="${esc(a.id)}" aria-expanded="${op}" aria-controls="cb-${esc(a.id)}" aria-label="${op?"Masquer":"Afficher"} le détail"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -1489,7 +1521,7 @@ function boardHTML(p,acts){
 
 function tableHTML(p,acts){
   return `<div class="table-scroll"><table><thead><tr><th>Activité et tâches</th><th>Responsable</th><th>Début</th><th>Fin</th><th>Ressources allouées</th><th>Résultat attendu</th><th>Statut</th><th></th></tr></thead><tbody>
-    ${sortActs(acts).map(a=>{const e=effAct(a);return `<tr><td style="min-width:240px"><div class="t" style="margin-bottom:6px">${esc(a.titre)}</div>${tasksHTML(p,a)}</td><td>${esc(a.responsable||"—")}${(a.coResponsables||[]).length?`<div class="parts" style="margin-top:4px">co : ${a.coResponsables.map(esc).join(", ")}</div>`:""}${(a.participants||[]).length?`<div class="parts" style="margin-top:4px">+ ${a.participants.map(esc).join(", ")}</div>`:""}</td><td class="mono">${fd(a.dateDebut)}</td><td class="mono">${fd(a.dateFin)}</td>
+    ${sortActs(acts).map(a=>{const e=effAct(a);return `<tr><td style="min-width:240px"><div class="t" style="margin-bottom:6px"><span class="ach-dot" style="background:${couleurAct(a)}"></span>${esc(cleanT(a.titre))}</div>${tasksHTML(p,a)}</td><td>${esc(a.responsable||"—")}${(a.coResponsables||[]).length?`<div class="parts" style="margin-top:4px">co : ${a.coResponsables.map(esc).join(", ")}</div>`:""}${(a.participants||[]).length?`<div class="parts" style="margin-top:4px">+ ${a.participants.map(esc).join(", ")}</div>`:""}</td><td class="mono">${fd(a.dateDebut)}</td><td class="mono">${fd(a.dateFin)}</td>
       <td>${totalAlloc(a).length?allocChips(p,a).replace(/<div class="lbl-sm">.*?<\/div>/,""):(a.ressources&&a.ressources.length?a.ressources.map(r=>esc(r.libelle)+(r.qte?" ("+esc(r.qte)+")":"")).join(", "):"—")}</td>
       <td>${esc(a.resultat||"—")}</td><td><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">${pill(e.s,e.auto?" (auto)":"")}${canWrite?statusSelect(a):""}</div></td>
       <td>${canWrite?`<button class="btn sm ghost" type="button" data-edit="${esc(a.id)}">Modifier</button>`:""}</td></tr>`}).join("")}
@@ -2845,6 +2877,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#m-new"))return openComptes(selId);
   if(e.target.closest("#m-add-ok")){const v=$("#m-add-sel").value;if(!v)return $("#m-add-sel").focus();ajouterMembre(selId,v).then(()=>toast(nomDe(v)+" ajouté(e) au projet")).catch(er=>toast(failMsg(er)));return}
   const md=e.target.closest("[data-mdel]");if(md){const u=md.dataset.mdel;retirerMembre(selId,u).then(()=>toast(nomDe(u)+" retiré(e) du projet")).catch(er=>toast(failMsg(er)));return}
+  const af=e.target.closest("[data-actf]");if(af){actFiltre=actFiltre===af.dataset.actf?"":af.dataset.actf;return renderDetail()}
   const tt=e.target.closest("[data-ttog]");
   if(tt){const k="t:"+tt.dataset.ttog,card=tt.closest(".tcard"),op=!openCards.has(k);op?openCards.add(k):openCards.delete(k);saveOpen();card.classList.toggle("open",op);tt.setAttribute("aria-expanded",op);tt.setAttribute("aria-label",(op?"Masquer":"Afficher")+" le détail");return}
   const ct=e.target.closest("[data-colt]");
