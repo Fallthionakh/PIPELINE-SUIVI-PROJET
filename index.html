@@ -709,6 +709,44 @@ button.fdoc-n:hover{text-decoration:underline}
   .col{width:100%}
   .col-head{padding:4px 2px}
 }
+/* ===== Besoins du projet ===== */
+.bz{padding:14px 16px 16px}
+.bz.shut .docs-sub,.bz.shut .bz-body{display:none}
+.bz.shut .col-chev{transform:rotate(-90deg)}
+.bz-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.bz-fin{grid-column:1/-1}
+.bz-bloc{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.bz-bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.bz-bh h4{margin:0;font-size:14.5px}
+.bz-sub{font-weight:700;font-size:13.5px}
+.bz-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.bz-name{display:flex;flex-direction:column;min-width:0}.bz-name b{font-size:14px;overflow-wrap:anywhere}.bz-name small{font-size:12px;color:var(--ink-3)}
+.bz-calc-l{font-size:12px;color:var(--ink-3)}
+.bz-tot{font-weight:700;font-size:13.5px;text-align:right;white-space:nowrap}
+.bz-act{display:flex}
+.bz-vide{margin:4px 0;color:var(--ink-3);font-size:13.5px}
+.bz-add summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13.5px;padding:4px 0;list-style:none}
+.bz-add summary::-webkit-details-marker{display:none}
+.bz-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:8px;border:1px dashed var(--line);border-radius:8px;background:var(--surface-2);margin-top:4px}
+.bz-row+.bz-form,.bz-bh+.bz-form{border-style:solid;border-color:var(--accent);background:var(--accent-soft)}
+.bz-f{display:flex;flex-direction:column;gap:2px;font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.03em;min-width:0}
+.bz-f .field{padding:6px 8px;font-size:13.5px;background:var(--surface);text-transform:none;letter-spacing:0;font-weight:400}
+.bz-f-categorie,.bz-equipement .bz-f-denomination{grid-column:span 1}
+.bz-calc{align-self:end;font-family:var(--f-mono);font-weight:700;font-size:13.5px;padding:6px 0}
+.bz-calc::before{content:"Total : ";font-family:var(--f-body);font-weight:600;color:var(--ink-3)}
+.bz-fbtn{display:flex;gap:6px;justify-content:flex-end;align-self:end}
+.bz-lines{display:flex;flex-direction:column;gap:2px}
+.bz-l{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px}
+.bz-l small{color:var(--ink-3);font-size:12px}
+.bz-l2{padding-left:16px;font-size:13px;color:var(--ink-2)}
+.bz-total{border-top:2px solid var(--ink);margin-top:4px;padding-top:7px;font-size:15px}
+.bz-total b{font-size:16px}
+.bz-over b{color:var(--s-late)}.bz-ok b{color:var(--accent)}
+.bz-meter{height:7px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:4px}
+.bz-meter i{display:block;height:100%;background:var(--accent)}
+.bz-over~.bz-meter i{background:var(--s-late)}
+@media (max-width:900px){.bz-body{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.bz-row{grid-template-columns:minmax(0,1fr) auto}.bz-calc-l{grid-column:1/-1;grid-row:2}.bz-act{grid-column:2;grid-row:1}.bz-tot{grid-column:1/-1;text-align:left}.bz-form{grid-template-columns:minmax(0,1fr)}.bz-f .field{font-size:16px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -769,7 +807,7 @@ button.fdoc-n:hover{text-decoration:underline}
       <input type="file" id="doc-file" multiple hidden>
       <input type="file" id="doc-repl" hidden>
     </aside>
-    <div class="maincol"><section class="panel" id="detail"></section><section class="panel acts" id="actions" hidden></section><section class="panel jal" id="jalons" hidden></section></div>
+    <div class="maincol"><section class="panel" id="detail"></section><section class="panel acts" id="actions" hidden></section><section class="panel jal" id="jalons" hidden></section><section class="panel bz" id="besoins" hidden></section></div>
   </div>
 </main>
 
@@ -988,7 +1026,7 @@ try{(JSON.parse(localStorage.getItem("pp-open")||"[]")).forEach(id=>openCards.ad
 const saveOpen=()=>{try{localStorage.setItem("pp-open",JSON.stringify([...openCards]))}catch(e){}};
 const SB_URL="https://hglxyyqaouzjitaynfjq.supabase.co",SB_KEY="sb_publishable_3iTH5E7Kfi5NcpwVPIqroA_eJg8IOst";
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"pp-auth"}});
-let actions=[],docs=[],docOpen=null,jalons=[],msgs=[],lus=new Set();let ptab="act";try{ptab=localStorage.getItem("pp-tab")||"act"}catch(e){}
+let besoins=[],actions=[],docs=[],docOpen=null,jalons=[],msgs=[],lus=new Set();let ptab="act";try{ptab=localStorage.getItem("pp-tab")||"act"}catch(e){}
 let projets=[],activites=[],responsables=[],membres=[],profils=[],me=null,selId=null,view="pipeline",canWrite=true,local=false;
 const ROLE_L={admin:"Administrateur",gestionnaire:"Gestionnaire de projet",membre:"Membre de projet"};
 const isAdmin=()=>me&&me.role==="admin";
@@ -1465,7 +1503,7 @@ function render(){
   if(!selId&&projets.length)selId=projets.slice().sort((a,b)=>(a.dateFin||"9999").localeCompare(b.dateFin||"9999"))[0].id;
   try{selId&&localStorage.setItem("pp-sel",selId)}catch(e){}
   $("#btn-new-proj").hidden=!peutCreerProjet();
-  renderKpis();renderList();renderDetail();renderPeople();renderDocs();renderActions();renderJalons();renderMsgBadge();
+  renderKpis();renderList();renderDetail();renderPeople();renderDocs();renderActions();renderJalons();renderBesoins();renderMsgBadge();
 }
 
 /* Écritures */
@@ -1531,7 +1569,7 @@ async function remove(coll,id){
   render();
 }
 async function loadAll(){
-  const [p,a,r,m,u,d,jl,ac,ms,lu]=await Promise.all([
+  const [p,a,r,m,u,d,jl,ac,bs,ms,lu]=await Promise.all([
     sb.from("pp_projets").select("*").order("date_fin",{ascending:true,nullsFirst:false}),
     sb.from("pp_activites").select("*"),
     sb.from("pp_responsables").select("*").order("nom"),
@@ -1540,11 +1578,12 @@ async function loadAll(){
     sb.from("pp_documents").select("*").order("created_at",{ascending:false}),
     sb.from("pp_jalons").select("*"),
     sb.from("pp_actions").select("*").order("created_at"),
+    sb.from("pp_besoins").select("*").order("created_at"),
     sb.from("pp_messages").select("*").order("created_at",{ascending:false}).limit(1000),
     sb.from("pp_messages_lus").select("message_id")]);
   const err=[p,a,r,m,u].find(x=>x.error);if(err)throw err.error;
   docs=d.error?[]:d.data;
-  jalons=jl.error?[]:jl.data.map(FROM.jalons);actions=ac.error?[]:ac.data;msgs=ms.error?[]:ms.data;lus=new Set(lu.error?[]:lu.data.map(x=>x.message_id));
+  jalons=jl.error?[]:jl.data.map(FROM.jalons);actions=ac.error?[]:ac.data;besoins=bs.error?[]:bs.data;msgs=ms.error?[]:ms.data;lus=new Set(lu.error?[]:lu.data.map(x=>x.message_id));
   known.clear();
   projets=p.data.map(FROM.projets);activites=a.data.map(FROM.activites);responsables=r.data.map(FROM.responsables);
   membres=m.data;profils=u.data;
@@ -2194,6 +2233,109 @@ $("#actions").addEventListener("change",e=>{
   if(k==="titre"||k==="deb"){if(!g("resp").value&&me&&me.nom&&[...g("resp").options].some(o=>o.value===me.nom))g("resp").value=me.nom}
 });
 $("#actions").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".ac-form")){e.preventDefault();const b=e.target.closest(".ac-form").querySelector("[data-acsave]");b.click()}});
+
+
+/* ===== Besoins du projet : ressources humaines, équipements, besoin financier calculé ===== */
+let bzEdit=null,bzDel=null;
+const BZ={
+  rh:{l:"Ressources humaines",ajout:"Ajouter un besoin en personnel",vide:"Aucun besoin en personnel saisi.",
+    champs:[["categorie","Catégorie","text","ex. Médecin généraliste, Infirmier, Sage-femme…"],["nombre","Nombre","num",""],["montant","Rémunération mensuelle (FCFA)","num",""],["duree_mois","Durée (mois)","num",""]]},
+  equipement:{l:"Équipements",ajout:"Ajouter un équipement",vide:"Aucun équipement saisi.",
+    champs:[["categorie","Type","text","ex. Imagerie, Mobilier, Informatique…"],["denomination","Dénomination","text","ex. Échographe"],["modele","Modèle","text","ex. Mindray DC-40"],["nombre","Nombre","num",""],["montant","Coût d'acquisition unitaire (FCFA)","num",""]]}
+};
+const coutBesoin=b=>(Number(b.nombre)||0)*(Number(b.montant)||0)*(b.genre==="rh"?(Number(b.duree_mois)||0):1);
+const besoinsDe=pid=>besoins.filter(b=>b.projet_id===pid);
+function moisProjet(p){
+  if(!p.dateDebut||!p.dateFin||p.dateFin<p.dateDebut)return 12;
+  const a=new Date(p.dateDebut),b=new Date(p.dateFin);
+  return Math.max(1,Math.round(((b-a)/86400000+1)/30.44));
+}
+function bzForm(g,b,p){
+  const v=k=>b?b[k]:(k==="nombre"?1:k==="duree_mois"?moisProjet(p):"");
+  return `<div class="bz-form bz-${g}" data-bzform="${esc(b?b.id:"")}" data-g="${g}">
+    ${BZ[g].champs.map(([k,l,t,ph])=>`<label class="bz-f bz-f-${k}"><span>${l}</span><input class="field" data-bf="${k}" ${t==="num"?'type="number" min="0" step="any" inputmode="decimal"':'type="text"'} value="${esc(v(k)??"")}" placeholder="${esc(ph)}"></label>`).join("")}
+    <div class="bz-calc" data-bzcalc>${fcfa(coutBesoin({genre:g,nombre:v("nombre"),montant:v("montant"),duree_mois:v("duree_mois")}))}</div>
+    <div class="bz-fbtn"><button class="btn sm primary" type="button" data-bzsave="${esc(b?b.id:"")}">${b?"Enregistrer":"Ajouter"}</button>${b?`<button class="btn sm ghost" type="button" data-bzno>Annuler</button>`:""}</div>
+  </div>`;
+}
+function bzLigne(b){
+  const rh=b.genre==="rh";
+  if(bzDel===b.id)return `<div class="bz-row"><span class="bz-name">Supprimer « ${esc(b.categorie||b.denomination)} » ?</span><span class="doc-cf"><button class="btn sm" type="button" data-bzdelno>Non</button><button class="btn sm danger solid" type="button" data-bzdelok="${esc(b.id)}">Oui</button></span></div>`;
+  return `<div class="bz-row">
+    <div class="bz-name">${rh?`<b>${esc(b.categorie||"—")}</b>`:`<b>${esc(b.denomination||b.categorie||"—")}</b><small>${[b.categorie?esc(b.categorie):"",b.modele?"Modèle "+esc(b.modele):""].filter(Boolean).join(" · ")}</small>`}</div>
+    <div class="bz-calc-l mono">${nf(b.nombre)} × ${fcfa(b.montant)}${rh?` × ${nf(b.duree_mois)} mois`:""}</div>
+    <div class="bz-tot mono">${fcfa(coutBesoin(b))}</div>
+    ${canWrite?`<div class="bz-act"><button class="icon-btn" type="button" data-bzedit="${esc(b.id)}" title="Modifier" aria-label="Modifier"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="icon-btn" type="button" data-bzdelq="${esc(b.id)}" title="Supprimer" aria-label="Supprimer">${XSVG}</button></div>`:""}
+  </div>`;
+}
+function renderBesoins(){
+  const el=$("#besoins");if(!el)return;
+  const p=projets.find(x=>x.id===selId);
+  if(!p){el.hidden=true;return}
+  el.hidden=false;
+  const l=besoinsDe(p.id),som=g=>l.filter(b=>b.genre===g).reduce((s,b)=>s+coutBesoin(b),0);
+  const tRh=som("rh"),tEq=som("equipement"),tot=tRh+tEq;
+  const budget=p.budget===""||p.budget==null?null:Number(p.budget),ecart=budget===null?null:budget-tot;
+  const ferme=(()=>{try{return localStorage.getItem("pp-bz-shut")==="1"}catch(_){return false}})();
+  el.classList.toggle("shut",ferme);
+  const bloc=g=>{const ls=l.filter(b=>b.genre===g);return `<div class="bz-bloc">
+      <div class="bz-bh"><h4>${BZ[g].l}</h4><span class="mono bz-sub">${fcfa(som(g))}</span></div>
+      ${ls.length?ls.map(b=>bzEdit===b.id?bzForm(g,b,p):bzLigne(b)).join(""):`<p class="bz-vide">${BZ[g].vide}</p>`}
+      ${canWrite?`<details class="bz-add"${ls.length?"":" open"}><summary>+ ${BZ[g].ajout}</summary>${bzForm(g,null,p)}</details>`:""}
+    </div>`};
+  const parCat=g=>{const m={};l.filter(b=>b.genre===g).forEach(b=>{const k=(b.categorie||"Autre").trim();m[k]=(m[k]||0)+coutBesoin(b)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  el.innerHTML=`<div class="jal-head"><div><button type="button" class="sec-t" data-bzfold aria-expanded="${!ferme}"><h3>Besoins du projet</h3><span class="n-badge">${fcfa(tot)}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+    <span class="docs-sub">Ressources humaines et équipements ; le besoin financier se calcule tout seul.</span></div></div>
+    <div class="bz-body">
+    ${bloc("rh")}
+    ${bloc("equipement")}
+    <div class="bz-bloc bz-fin">
+      <div class="bz-bh"><h4>Besoin financier</h4><span class="docs-sub">calculé automatiquement</span></div>
+      <div class="bz-lines">
+        <div class="bz-l"><span>Ressources humaines <small>(nombre × rémunération × mois)</small></span><b class="mono">${fcfa(tRh)}</b></div>
+        ${parCat("rh").map(([k,v])=>`<div class="bz-l bz-l2"><span>${esc(k)}</span><span class="mono">${fcfa(v)}</span></div>`).join("")}
+        <div class="bz-l"><span>Équipements <small>(nombre × coût d'acquisition)</small></span><b class="mono">${fcfa(tEq)}</b></div>
+        ${parCat("equipement").map(([k,v])=>`<div class="bz-l bz-l2"><span>${esc(k)}</span><span class="mono">${fcfa(v)}</span></div>`).join("")}
+        <div class="bz-l bz-total"><span>Besoin financier total</span><b class="mono">${fcfa(tot)}</b></div>
+        ${budget===null?`<div class="bz-l bz-l2"><span>Budget du projet non renseigné (« Modifier le projet »)</span><span></span></div>`:`
+        <div class="bz-l"><span>Budget du projet</span><span class="mono">${fcfa(budget)}</span></div>
+        <div class="bz-l ${ecart<0?"bz-over":"bz-ok"}"><span>${ecart<0?"Dépassement du budget":"Marge restante sur le budget"}</span><b class="mono">${fcfa(Math.abs(ecart))}</b></div>
+        <div class="bz-meter" title="${budget?Math.round(tot/budget*100):0} % du budget"><i style="width:${budget?Math.min(100,tot/budget*100):0}%"></i></div>`}
+      </div>
+    </div>
+    </div>`;
+}
+function lireBz(box){
+  const o={},g=box.dataset.g;
+  box.querySelectorAll("[data-bf]").forEach(i=>{const k=i.dataset.bf;o[k]=i.type==="number"?(i.value===""?0:Number(i.value)):i.value.trim()});
+  return {g,o};
+}
+async function enregistrerBesoin(id,box){
+  const {g,o}=lireBz(box);
+  if(g==="rh"&&!o.categorie){box.querySelector('[data-bf="categorie"]').focus();return toast("Indiquez la catégorie de personnel.")}
+  if(g==="equipement"&&!o.denomination&&!o.categorie){box.querySelector('[data-bf="denomination"]').focus();return toast("Indiquez la dénomination de l'équipement.")}
+  if(["nombre","montant","duree_mois"].some(k=>k in o&&(isNaN(o[k])||o[k]<0)))return toast("Les nombres et montants doivent être positifs.");
+  const q=id?sb.from("pp_besoins").update(o).eq("id",id).select().single():sb.from("pp_besoins").insert({...o,genre:g,projet_id:selId,cree_par:me.user_id}).select().single();
+  const {data,error}=await q;
+  if(error)return toast(/pp_besoins|relation|schema cache/i.test(error.message||"")?"La table des besoins n'est pas encore créée dans la base.":failMsg(error));
+  const i=besoins.findIndex(x=>x.id===data.id);i<0?besoins.push(data):besoins[i]=data;
+  bzEdit=null;renderBesoins();toast(id?"Besoin mis à jour":"Besoin ajouté");
+  if(!id){const d=document.querySelector(`#besoins .bz-add .bz-${g}`);if(d){d.closest("details").open=true;const f=d.querySelector("[data-bf]");if(f)f.focus()}}
+}
+$("#besoins").addEventListener("click",async e=>{
+  if(e.target.closest("[data-bzfold]")){const f=!$("#besoins").classList.contains("shut");try{localStorage.setItem("pp-bz-shut",f?"1":"0")}catch(_){}return renderBesoins()}
+  const sv=e.target.closest("[data-bzsave]");if(sv)return enregistrerBesoin(sv.dataset.bzsave||null,sv.closest(".bz-form"));
+  if(e.target.closest("[data-bzno]")){bzEdit=null;return renderBesoins()}
+  const ed=e.target.closest("[data-bzedit]");if(ed){bzEdit=ed.dataset.bzedit;bzDel=null;return renderBesoins()}
+  const dq=e.target.closest("[data-bzdelq]");if(dq){bzDel=dq.dataset.bzdelq;return renderBesoins()}
+  if(e.target.closest("[data-bzdelno]")){bzDel=null;return renderBesoins()}
+  const ok=e.target.closest("[data-bzdelok]");if(ok){const {error}=await sb.from("pp_besoins").delete().eq("id",ok.dataset.bzdelok);if(error)return toast(failMsg(error));besoins=besoins.filter(b=>b.id!==ok.dataset.bzdelok);bzDel=null;renderBesoins();return toast("Besoin supprimé")}
+});
+$("#besoins").addEventListener("input",e=>{
+  const box=e.target.closest(".bz-form");if(!box)return;
+  const {g,o}=lireBz(box);box.querySelector("[data-bzcalc]").textContent=fcfa(coutBesoin({genre:g,...o}));
+});
+$("#besoins").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest(".bz-form")){e.preventDefault();e.target.closest(".bz-form").querySelector("[data-bzsave]").click()}});
 
 /* Formulaires */
 let dlgMode=null,dlgId=null;
