@@ -897,6 +897,8 @@ header.top{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop
 .board{gap:10px}
 @media (max-width:900px){.ac-quick{grid-template-columns:1fr 1fr;margin:8px 10px 2px}.ac-quick [data-af="titre"]{grid-column:1/-1}.ac-quick .btn{grid-column:auto}}
 @media (max-width:560px){.ac-quick .field{font-size:16px}}
+.bz-fromres{background:color-mix(in srgb,var(--c-all-bg) 45%,transparent);border-radius:8px;padding:6px 8px}
+.bz-src{display:inline-block;font-size:10.5px;font-weight:700;color:var(--ft-res);background:var(--ft-res-bg);border-radius:4px;padding:0 5px;margin-right:4px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -2437,6 +2439,17 @@ const BZ={
     champs:[["categorie","Type","text","ex. Imagerie, Mobilier, Informatique…"],["denomination","Dénomination","text","ex. Échographe"],["modele","Modèle","text","ex. Mindray DC-40"],["nombre","Nombre","num",""],["montant","Coût d'acquisition unitaire (FCFA)","num",""]]}
 };
 const coutBesoin=b=>(Number(b.nombre)||0)*(Number(b.montant)||0)*(b.genre==="rh"?(Number(b.duree_mois)||0):1);
+/* Besoins saisis ici + ressources encore attendues dans l'onglet Ressources (à acquérir, commandées, à recruter, pressenties) */
+const moisEntre=(d,f)=>{if(!d||!f||f<d)return 0;return Math.max(1,Math.round(((new Date(f)-new Date(d))/86400000+1)/30.44))};
+function besoinsDesRessources(p){
+  const out=[];
+  poolOf(p).forEach(r=>{
+    const g=rgDe(r).k;
+    if(g==="mat"&&["a_acquerir","commande"].includes(r.statut))out.push({id:"res:"+r.id,src:"res",genre:"equipement",categorie:r.categorie||"Matériel",denomination:r.libelle,modele:r.modele||"",nombre:r.qte,montant:Number(r.cout)||0,statut:stRes(r)?stRes(r)[1]:""});
+    if(g==="hum"&&["a_recruter","pressenti"].includes(r.statut))out.push({id:"res:"+r.id,src:"res",genre:"rh",categorie:r.libelle+(r.fonction?" — "+r.fonction:""),nombre:r.qte,montant:Number(r.cout)||0,duree_mois:Number(r.mois)||moisEntre(r.dateDispo,r.dateFinDispo)||moisProjet(p),statut:stRes(r)?stRes(r)[1]:""});
+  });
+  return out;
+}
 const besoinsDe=pid=>besoins.filter(b=>b.projet_id===pid);
 function moisProjet(p){
   if(!p.dateDebut||!p.dateFin||p.dateFin<p.dateDebut)return 12;
@@ -2453,6 +2466,12 @@ function bzForm(g,b,p){
 }
 function bzLigne(b){
   const rh=b.genre==="rh";
+  if(b.src==="res")return `<div class="bz-row bz-fromres">
+    <div class="bz-name">${rh?`<b>${esc(b.categorie)}</b>`:`<b>${esc(b.denomination||"—")}</b>`}<small><span class="bz-src">Ressources · ${esc(b.statut)}</span>${!rh&&b.categorie?" · "+esc(b.categorie):""}${!rh&&b.modele?" · Modèle "+esc(b.modele):""}</small></div>
+    <div class="bz-calc-l mono">${nf(b.nombre)} × ${fcfa(b.montant)}${rh?` × ${nf(b.duree_mois)} mois`:""}${b.montant?"":` <span class="late-t">coût non renseigné</span>`}</div>
+    <div class="bz-tot mono">${fcfa(coutBesoin(b))}</div>
+    <div class="bz-act"><button class="btn sm ghost" type="button" data-bzres title="Modifier dans l'onglet Ressources">Modifier</button></div>
+  </div>`;
   if(bzDel===b.id)return `<div class="bz-row"><span class="bz-name">Supprimer « ${esc(b.categorie||b.denomination)} » ?</span><span class="doc-cf"><button class="btn sm" type="button" data-bzdelno>Non</button><button class="btn sm danger solid" type="button" data-bzdelok="${esc(b.id)}">Oui</button></span></div>`;
   return `<div class="bz-row">
     <div class="bz-name">${rh?`<b>${esc(b.categorie||"—")}</b>`:`<b>${esc(b.denomination||b.categorie||"—")}</b><small>${[b.categorie?esc(b.categorie):"",b.modele?"Modèle "+esc(b.modele):""].filter(Boolean).join(" · ")}</small>`}</div>
@@ -2466,7 +2485,7 @@ function renderBesoins(){
   const p=projets.find(x=>x.id===selId);
   if(!p){el.hidden=true;return}
   el.hidden=false;
-  const l=besoinsDe(p.id),som=g=>l.filter(b=>b.genre===g).reduce((s,b)=>s+coutBesoin(b),0);
+  const l=[...besoinsDe(p.id),...besoinsDesRessources(p)],som=g=>l.filter(b=>b.genre===g).reduce((s,b)=>s+coutBesoin(b),0);
   const tRh=som("rh"),tEq=som("equipement"),tot=tRh+tEq;
   const budget=p.budget===""||p.budget==null?null:Number(p.budget),ecart=budget===null?null:budget-tot;
   const ferme=!plieOuvert("besoins");
@@ -2491,6 +2510,8 @@ function renderBesoins(){
         ${parCat("equipement").map(([k,v])=>`<div class="bz-l bz-l2"><span>${esc(k)}</span><span class="mono">${fcfa(v)}</span></div>`).join("")}
         ${tot?`<div class="bz-stack" role="img" aria-label="Répartition : ressources humaines ${Math.round(tRh/tot*100)} %, équipements ${Math.round(tEq/tot*100)} %"><i class="c-hum" style="flex:${tRh}"></i><i class="c-mat" style="flex:${tEq}"></i></div>`:""}
         <div class="bz-l bz-total"><span>Besoin financier total</span><b class="mono">${fcfa(tot)}</b></div>
+        ${(()=>{const t=rzTotaux(p);return t.obtenu?`<div class="bz-l"><span><i class="dot c-fin"></i>Financements obtenus <small>(onglet Ressources)</small></span><span class="mono">${fcfa(t.obtenu)}</span></div>
+        <div class="bz-l ${tot-t.obtenu>0?"bz-over":"bz-ok"}"><span>${tot-t.obtenu>0?"Reste à financer":"Besoin entièrement financé"}</span><b class="mono">${fcfa(Math.max(0,tot-t.obtenu))}</b></div>`:""})()}
         ${budget===null?`<div class="bz-l bz-l2"><span>Budget du projet non renseigné (« Modifier le projet »)</span><span></span></div>`:`
         <div class="bz-l"><span>Budget du projet</span><span class="mono">${fcfa(budget)}</span></div>
         <div class="bz-l ${ecart<0?"bz-over":"bz-ok"}"><span>${ecart<0?"Dépassement du budget":"Marge restante sur le budget"}</span><b class="mono">${fcfa(Math.abs(ecart))}</b></div>
@@ -2519,6 +2540,7 @@ async function enregistrerBesoin(id,box){
 }
 $("#besoins").addEventListener("click",async e=>{
   if(e.target.closest("[data-bzfold]")){plieBasculer("besoins");return renderBesoins()}
+  if(e.target.closest("[data-bzres]")){ptab="res";try{localStorage.setItem("pp-tab","res")}catch(_){}renderDetail();return $("#detail").scrollIntoView({behavior:"smooth",block:"start"})}
   const bf=e.target.closest("[data-bzbloc]");if(bf){plieBasculer("bz-"+bf.dataset.bzbloc);return renderBesoins()}
   const sv=e.target.closest("[data-bzsave]");if(sv)return enregistrerBesoin(sv.dataset.bzsave||null,sv.closest(".bz-form"));
   if(e.target.closest("[data-bzno]")){bzEdit=null;return renderBesoins()}
