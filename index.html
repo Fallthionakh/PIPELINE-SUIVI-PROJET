@@ -747,6 +747,22 @@ button.fdoc-n:hover{text-decoration:underline}
 .bz-over~.bz-meter i{background:var(--s-late)}
 @media (max-width:900px){.bz-body{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.bz-row{grid-template-columns:minmax(0,1fr) auto}.bz-calc-l{grid-column:1/-1;grid-row:2}.bz-act{grid-column:2;grid-row:1}.bz-tot{grid-column:1/-1;text-align:left}.bz-form{grid-template-columns:minmax(0,1fr)}.bz-f .field{font-size:16px}}
+/* Fenêtres repliables */
+.jal.shut .jal-scroll,.jal.shut .jal-empty{display:none}
+.jal.shut .col-chev{transform:rotate(-90deg)}
+.jal.shut .jal-head{margin-bottom:0}
+.jal-sum{display:block}
+.acts.shut .jal-head,.bz.shut .jal-head{margin-bottom:0}
+.bz-bh{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;border-bottom:1px solid var(--line);padding-bottom:6px}
+.bz-bh:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.bz-bh h4{margin:0;font-size:14.5px}
+.bz-n{font-size:12px;color:var(--ink-3)}
+.bz-bh .bz-sub{margin-left:auto}
+.bz-bloc.shut{gap:0}
+.bz-bloc.shut .bz-bh{border-bottom:0;padding-bottom:0}
+.bz-bloc.shut>:not(.bz-bh){display:none}
+.bz-bloc.shut .col-chev{transform:rotate(-90deg)}
+.bz-body{align-items:start}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -1956,7 +1972,8 @@ function renderJalons(){
   if(!p){el.hidden=true;return}
   el.hidden=false;
   const js=jalonsDe(p.id),faits=js.filter(j=>j.statut==="atteint").length,late=js.filter(j=>etatJalon(j).k==="late").length;
-  el.innerHTML=`<div class="jal-head"><div><h3>Jalons du projet</h3><span class="docs-sub">${js.length?`${faits}/${js.length} atteint${faits>1?"s":""}${late?` · <b class="late-t">${late} en retard</b>`:""}`:"Les grandes étapes et leurs dates au plus tard"}</span></div>${canWrite?`<button class="btn sm primary" type="button" id="jal-add">+ Jalon</button>`:""}</div>
+  const ferme=!plieOuvert("jalons");el.classList.toggle("shut",ferme);
+  el.innerHTML=`<div class="jal-head"><div><button type="button" class="sec-t" data-jfold aria-expanded="${!ferme}"><h3>Jalons du projet</h3>${js.length?`<span class="n-badge">${js.length}</span>`:""}<svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="docs-sub jal-sum">${js.length?`${faits}/${js.length} atteint${faits>1?"s":""}${late?` · <b class="late-t">${late} en retard</b>`:""}`:"Les grandes étapes et leurs dates au plus tard"}</span></div>${canWrite?`<button class="btn sm primary" type="button" id="jal-add">+ Jalon</button>`:""}</div>
   ${js.length?`<div class="jal-scroll"><ol class="jal-line">${js.map((j,i)=>{const e=etatJalon(j),t=JT[j.type]||JT.autre,du=j.dateDebut&&j.dateFin?dureeJ(j.dateDebut,j.dateFin):j.duree;
     return `<li class="jl st-${e.k}"><button type="button" class="jl-card" data-jal="${esc(j.id)}" style="--jc:${t.c}">
       <span class="jl-dot" aria-hidden="true">${e.k==="ok"?"✓":i+1}</span>
@@ -2103,6 +2120,9 @@ $("#msg-list").addEventListener("click",async e=>{
 });
 
 
+/* ===== Fenêtres en accordéon : repliées par défaut, mémorisées sur l'appareil ===== */
+const plieOuvert=k=>{try{return localStorage.getItem("pp-ouv-"+k)==="1"}catch(_){return false}};
+const plieBasculer=k=>{try{localStorage.setItem("pp-ouv-"+k,plieOuvert(k)?"0":"1")}catch(_){}};
 /* ===== Actions à faire ===== */
 let actEdit=null,actDelQ=null;
 const actionsDe=pid=>actions.filter(x=>x.projet_id===pid).sort((a,b)=>(a.echeance||a.date_fin||"9999").localeCompare(b.echeance||b.date_fin||"9999"));
@@ -2134,7 +2154,7 @@ function renderActions(){
   el.hidden=false;
   const list=actionsDe(p.id),pipe=pipeAFaire(p.id),all=[...list,...pipe];
   const late=all.filter(x=>(x.echeance||x.date_fin)&&(x.echeance||x.date_fin)<todayISO).length;
-  const ferme=(()=>{try{return localStorage.getItem("pp-acts-shut")==="1"}catch(_){return false}})();
+  const ferme=!plieOuvert("actions");
   el.classList.toggle("shut",ferme);
   el.innerHTML=`<div class="jal-head"><div><button type="button" class="sec-t" data-acfold aria-expanded="${!ferme}"><h3>Actions à faire</h3>${all.length?`<span class="n-badge">${all.length}</span>`:""}<svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><span class="docs-sub">${all.length?`${all.length} action${all.length>1?"s":""} à démarrer${pipe.length?` (dont ${pipe.length} du pipeline)`:""}${late?` · <b class="late-t">${late} échéance${late>1?"s":""} dépassée${late>1?"s":""}</b>`:""} · glissez une action dans le pipeline (colonne « En cours ») ou utilisez « Démarrer »`:"Notez ici les actions à mener ; démarrez-les quand elles commencent : elles rejoignent le pipeline comme tâches."}</span></div></div>
     ${canWrite?actRowForm(null,""):""}
@@ -2219,7 +2239,7 @@ $("#actions").addEventListener("click",async e=>{
   const dq=e.target.closest("[data-acdelq]");if(dq){actDelQ=dq.dataset.acdelq;return renderActions()}
   if(e.target.closest("[data-acdelno]")){actDelQ=null;return renderActions()}
   const dok=e.target.closest("[data-acdelok]");if(dok){const {error}=await sb.from("pp_actions").delete().eq("id",dok.dataset.acdelok);if(error)return toast(failMsg(error));actions=actions.filter(y=>y.id!==dok.dataset.acdelok);actDelQ=null;renderActions();return toast("Action supprimée")}
-  if(e.target.closest("[data-acfold]")){const f=!$("#actions").classList.contains("shut");try{localStorage.setItem("pp-acts-shut",f?"1":"0")}catch(_){}return renderActions()}
+  if(e.target.closest("[data-acfold]")){plieBasculer("actions");return renderActions()}
   const pk=e.target.closest("[data-pkstart]");if(pk){await setTaskStatus(pk.dataset.pkstart,"en_cours");return}
   const pe=e.target.closest("[data-pkedit]");if(pe){const[aid,tid]=pe.dataset.pkedit.split("|");if(tid)return openTask(aid,tid);return openAct(activites.find(x=>x.id===aid))}
   const st=e.target.closest("[data-acstart]");if(st)return demarrerAction(st.dataset.acstart,"en_cours");
@@ -2276,12 +2296,12 @@ function renderBesoins(){
   const l=besoinsDe(p.id),som=g=>l.filter(b=>b.genre===g).reduce((s,b)=>s+coutBesoin(b),0);
   const tRh=som("rh"),tEq=som("equipement"),tot=tRh+tEq;
   const budget=p.budget===""||p.budget==null?null:Number(p.budget),ecart=budget===null?null:budget-tot;
-  const ferme=(()=>{try{return localStorage.getItem("pp-bz-shut")==="1"}catch(_){return false}})();
+  const ferme=!plieOuvert("besoins");
   el.classList.toggle("shut",ferme);
-  const bloc=g=>{const ls=l.filter(b=>b.genre===g);return `<div class="bz-bloc">
-      <div class="bz-bh"><h4>${BZ[g].l}</h4><span class="mono bz-sub">${fcfa(som(g))}</span></div>
+  const bloc=g=>{const ls=l.filter(b=>b.genre===g),op=plieOuvert("bz-"+g)||bzEdit&&ls.some(b=>b.id===bzEdit);return `<div class="bz-bloc${op?"":" shut"}">
+      <button type="button" class="bz-bh" data-bzbloc="${g}" aria-expanded="${op}"><h4>${BZ[g].l}</h4><span class="bz-n">${ls.length} ligne${ls.length>1?"s":""}</span><span class="mono bz-sub">${fcfa(som(g))}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
       ${ls.length?ls.map(b=>bzEdit===b.id?bzForm(g,b,p):bzLigne(b)).join(""):`<p class="bz-vide">${BZ[g].vide}</p>`}
-      ${canWrite?`<details class="bz-add"${ls.length?"":" open"}><summary>+ ${BZ[g].ajout}</summary>${bzForm(g,null,p)}</details>`:""}
+      ${canWrite?`<details class="bz-add"><summary>+ ${BZ[g].ajout}</summary>${bzForm(g,null,p)}</details>`:""}
     </div>`};
   const parCat=g=>{const m={};l.filter(b=>b.genre===g).forEach(b=>{const k=(b.categorie||"Autre").trim();m[k]=(m[k]||0)+coutBesoin(b)});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
   el.innerHTML=`<div class="jal-head"><div><button type="button" class="sec-t" data-bzfold aria-expanded="${!ferme}"><h3>Besoins du projet</h3><span class="n-badge">${fcfa(tot)}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -2289,8 +2309,8 @@ function renderBesoins(){
     <div class="bz-body">
     ${bloc("rh")}
     ${bloc("equipement")}
-    <div class="bz-bloc bz-fin">
-      <div class="bz-bh"><h4>Besoin financier</h4><span class="docs-sub">calculé automatiquement</span></div>
+    <div class="bz-bloc bz-fin${plieOuvert("bz-fin")?"":" shut"}">
+      <button type="button" class="bz-bh" data-bzbloc="fin" aria-expanded="${plieOuvert("bz-fin")}"><h4>Besoin financier</h4><span class="bz-n">calculé automatiquement</span><span class="mono bz-sub${ecart!==null&&ecart<0?" late-t":""}">${fcfa(tot)}</span><svg class="col-chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
       <div class="bz-lines">
         <div class="bz-l"><span>Ressources humaines <small>(nombre × rémunération × mois)</small></span><b class="mono">${fcfa(tRh)}</b></div>
         ${parCat("rh").map(([k,v])=>`<div class="bz-l bz-l2"><span>${esc(k)}</span><span class="mono">${fcfa(v)}</span></div>`).join("")}
@@ -2319,11 +2339,13 @@ async function enregistrerBesoin(id,box){
   const {data,error}=await q;
   if(error)return toast(/pp_besoins|relation|schema cache/i.test(error.message||"")?"La table des besoins n'est pas encore créée dans la base.":failMsg(error));
   const i=besoins.findIndex(x=>x.id===data.id);i<0?besoins.push(data):besoins[i]=data;
+  if(!plieOuvert("bz-"+g))plieBasculer("bz-"+g);
   bzEdit=null;renderBesoins();toast(id?"Besoin mis à jour":"Besoin ajouté");
   if(!id){const d=document.querySelector(`#besoins .bz-add .bz-${g}`);if(d){d.closest("details").open=true;const f=d.querySelector("[data-bf]");if(f)f.focus()}}
 }
 $("#besoins").addEventListener("click",async e=>{
-  if(e.target.closest("[data-bzfold]")){const f=!$("#besoins").classList.contains("shut");try{localStorage.setItem("pp-bz-shut",f?"1":"0")}catch(_){}return renderBesoins()}
+  if(e.target.closest("[data-bzfold]")){plieBasculer("besoins");return renderBesoins()}
+  const bf=e.target.closest("[data-bzbloc]");if(bf){plieBasculer("bz-"+bf.dataset.bzbloc);return renderBesoins()}
   const sv=e.target.closest("[data-bzsave]");if(sv)return enregistrerBesoin(sv.dataset.bzsave||null,sv.closest(".bz-form"));
   if(e.target.closest("[data-bzno]")){bzEdit=null;return renderBesoins()}
   const ed=e.target.closest("[data-bzedit]");if(ed){bzEdit=ed.dataset.bzedit;bzDel=null;return renderBesoins()}
@@ -2752,6 +2774,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-new]")||e.target.closest("#btn-new-proj"))return openProj(null);
   if(e.target.closest("#btn-people"))return openPeople();
   if(e.target.closest("#btn-msg"))return openMsgs();
+  if(e.target.closest("[data-jfold]")){plieBasculer("jalons");return renderJalons()}
   if(e.target.closest("#jal-add"))return openJalon(null);
   const jc=e.target.closest("[data-jal]");if(jc)return openJalon(jalons.find(x=>x.id===jc.dataset.jal));
   if(e.target.closest("#btn-comptes"))return openComptes(null);
