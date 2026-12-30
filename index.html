@@ -837,6 +837,31 @@ header.top{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop
 .card-top h4{color:color-mix(in srgb,var(--ac,var(--ink)) 70%,var(--ink))}
 .tcard{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 6%,var(--surface)),var(--surface) 40%)}
 @media (max-width:760px){.act-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.act-chips::-webkit-scrollbar{display:none}.act-chips{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:30px}.ach{flex:0 0 auto;font-size:13.5px;padding:8px 12px}}
+/* ===== Onglets en feuillets de classeur, une couleur par onglet ===== */
+:root{--ft-act:#0f766e;--ft-act-bg:#dff3ef;--ft-res:#c2410c;--ft-res-bg:#fdebdc;--ft-info:#6d28d9;--ft-info-bg:#eee7fd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ft-act:#5fd0bd;--ft-act-bg:#163330;--ft-res:#f5a36a;--ft-res-bg:#3a2516;--ft-info:#c4b0fb;--ft-info-bg:#2c2346}}
+:root[data-theme="dark"]{--ft-act:#5fd0bd;--ft-act-bg:#163330;--ft-res:#f5a36a;--ft-res-bg:#3a2516;--ft-info:#c4b0fb;--ft-info-bg:#2c2346}
+.ft-act{--ft:var(--ft-act);--ftb:var(--ft-act-bg)}.ft-res{--ft:var(--ft-res);--ftb:var(--ft-res-bg)}.ft-info{--ft:var(--ft-info);--ftb:var(--ft-info-bg)}
+.ft-on-act{--ft:var(--ft-act);--ftb:var(--ft-act-bg)}.ft-on-res{--ft:var(--ft-res);--ftb:var(--ft-res-bg)}.ft-on-info{--ft:var(--ft-info);--ftb:var(--ft-info-bg)}
+.ptabs{align-items:flex-end;gap:6px;padding:10px 12px 0;border-top:1px solid var(--line);border-bottom:3px solid var(--ft);background:var(--surface)}
+.ptabs .ptab{position:relative;margin-bottom:-3px;padding:9px 16px 9px 13px;border:1px solid color-mix(in srgb,var(--ft) 30%,transparent);border-bottom:0;border-radius:12px 12px 0 0;background:var(--ftb);color:var(--ft);opacity:.78;transition:opacity .12s,transform .12s,padding .12s}
+.ptabs .ptab:hover{opacity:1;transform:translateY(-2px)}
+.ptabs .ptab[aria-selected="true"]{opacity:1;background:var(--ft);color:#fff;border-color:var(--ft);padding-top:11px;box-shadow:0 -4px 14px -8px var(--ft);border-bottom:3px solid var(--ft)}
+.ptabs .ptab .pt-n{background:color-mix(in srgb,var(--ft) 16%,transparent);color:var(--ft)}
+.ptabs .ptab[aria-selected="true"] .pt-n{background:rgba(255,255,255,.25);color:#fff}
+.ptabs .ptab:focus-visible{outline:2px solid var(--ft);outline-offset:2px}
+.ptabs .pt-tools{align-self:center;padding:0 0 6px}
+.pane{background:linear-gradient(180deg,color-mix(in srgb,var(--ftb) 55%,var(--surface)),var(--surface) 90px);border-radius:0 0 var(--r-lg) var(--r-lg)}
+@media (max-width:640px){
+  .ptabs{padding:8px 8px 0;gap:4px;flex-wrap:wrap}
+  .ptabs{flex-wrap:wrap}
+  .ptabs .ptab{flex:1 1 0;min-width:0;justify-content:center;padding:8px 6px;font-size:13px;gap:5px;white-space:nowrap}
+  .ptabs .pt-l{display:none}.ptabs .pt-s{display:inline!important}
+  .ptabs .ptab svg{display:none}
+  .ptabs .ptab[aria-selected="true"]{padding-top:10px}
+  .ptabs .pt-tools{order:-1;width:100%;justify-content:flex-end;margin:0 0 6px;padding:0}
+}
+.pt-s{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -1399,7 +1424,8 @@ function renderDetail(){
   const nbRes=poolOf(p).length,team=1+membresDe(p.id).length;
   const late=reste!==null&&reste<0&&e.s!=="effectue";
   const tab=["act","res","info"].includes(ptab)?ptab:"act";
-  const tabBtn=(k,l,n)=>`<button type="button" class="ptab" role="tab" data-ptab="${k}" aria-selected="${tab===k}">${l}${n!==undefined?`<span class="pt-n">${n}</span>`:""}</button>`;
+  const TICO={act:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/>',res:'<path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',info:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.4 6-5.4s5.4 2 6 5.4"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.6c2.3.3 4 1.9 4.5 4.6"/>'};
+  const tabBtn=(k,l,n)=>`<button type="button" class="ptab ft-${k}" role="tab" data-ptab="${k}" aria-selected="${tab===k}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TICO[k]}</svg><span class="pt-l">${l}</span><span class="pt-s">${{act:"Activités",res:"Ressources",info:"Équipe"}[k]}</span>${n!==undefined?`<span class="pt-n">${n}</span>`:""}</button>`;
   let pane="";
   const actsV=actFiltre?acts.filter(a=>a.id===actFiltre):acts;
   if(tab==="act")pane=acts.length?actChips(p,acts)+(view==="taches"?boardTachesHTML(p,acts):view==="pipeline"?boardHTML(p,actsV):tableHTML(p,actsV)):`<div class="empty" style="padding:28px 20px"><p>Aucune activité pour ce projet. Ajoutez les activités à surveiller avec leurs ressources, leur période et leurs responsables.</p>${canWrite?`<button class="btn primary sm" type="button" id="add-act-2">+ Ajouter une activité</button>`:""}</div>`;
@@ -1425,13 +1451,13 @@ function renderDetail(){
         <span class="pf pf-bar"><i>Avancement</i><span class="bar"><i style="width:${pr||0}%"></i></span><span class="mono">${pr===null?"—":pr+" %"}</span></span>
       </div>
     </div>
-    <div class="ptabs" role="tablist">
+    <div class="ptabs ft-on-${tab}" role="tablist">
       ${tabBtn("act","Activités et tâches",acts.length+toutesTaches(p.id).length)}${tabBtn("res","Ressources",nbRes)}${tabBtn("info","Infos et équipe",team)}
       ${tab==="act"?`<div class="pt-tools">${view==="pipeline"&&acts.length?`<button class="btn sm ghost" type="button" data-all="open">Tout déplier</button><button class="btn sm ghost" type="button" data-all="close">Tout replier</button>`:""}
 
       <div class="seg" role="group" aria-label="Affichage"><button type="button" data-view="taches" aria-pressed="${view==="taches"}">Tâches</button><button type="button" data-view="pipeline" aria-pressed="${view==="pipeline"}">Activités</button><button type="button" data-view="table" aria-pressed="${view==="table"}">Tableau</button></div></div>`:""}
     </div>
-    <div class="pane">${pane}</div>`;
+    <div class="pane ft-on-${tab}">${pane}</div>`;
   if(cur!==null&&$("#rz-q")){$("#rz-q").focus();$("#rz-q").setSelectionRange(cur,cur)}
 }
 
